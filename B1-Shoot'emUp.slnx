@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="B1-Shoot'emUp/B1-Shoot'emUp.vcxproj" />
+</Solution>
