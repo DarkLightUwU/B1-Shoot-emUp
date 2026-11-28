@@ -16,7 +16,20 @@ namespace shmup::core {
 			return 1;
 		}
 
-		SDL_Delay(10000);
+		bool inGame = true;
+
+		while (inGame) 
+		{
+			SDL_Event event;
+
+			while (SDL_PollEvent(&event)) 
+			{
+				if (event.type == SDL_EVENT_QUIT) 
+				{
+					inGame = false;
+				}
+			}
+		}
 
 
 		return 0;
