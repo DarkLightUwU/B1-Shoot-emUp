@@ -29,6 +29,16 @@ namespace shmup::core {
 				{
 					inGame = false;
 				}
+
+				if (event.type == SDL_EVENT_KEY_DOWN) {
+					if (event.key.key == SDLK_F11 && !event.key.repeat) {
+						m_WindowName.toggleFullScreen();
+					}
+
+					if (event.key.key == SDLK_ESCAPE) {
+						inGame = false;
+					}
+				}
 			}
 
 			m_WindowName.draw(text);

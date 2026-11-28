@@ -8,7 +8,7 @@ namespace shmup::core {
 
 	Window::Window()
 	{
-		SDL_Window* Window = SDL_CreateWindow("Shoot", 1000, 960, 0);
+		SDL_Window* Window = SDL_CreateWindow("Core Digger", 1920, 1080, SDL_WINDOW_FULLSCREEN);
 
 		if (Window == nullptr) {
 			std::cout << SDL_GetError();
@@ -30,11 +30,30 @@ namespace shmup::core {
 		if (m_font == nullptr) {
 			std::cout << SDL_GetError();
 		}
+
+		SDL_Surface* surface = SDL_LoadPNG("assets/background/zone/1zone.png");
+
+		if (surface == nullptr) {
+			std::cout << SDL_GetError();
+		}
+		else {
+			m_background = SDL_CreateTextureFromSurface(m_renderer, surface);
+			SDL_DestroySurface(surface);
+
+			if (m_background == nullptr) {
+				std::cout << SDL_GetError();
+			}
+		}
 	}
 
 
 	Window::~Window()
 	{
+		if (m_background != nullptr)
+		{
+			SDL_DestroyTexture(m_background);
+		}
+
 		if (m_renderer != nullptr)
 		{
 			SDL_DestroyRenderer(m_renderer);
@@ -50,20 +69,48 @@ namespace shmup::core {
 			TTF_CloseFont(m_font);
 		}
 
+		
 	}
 
 	bool Window::isLoaded() const
 	{
-		return m_window != nullptr && m_renderer != nullptr && m_font != nullptr;
+		return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && m_background != nullptr;
 
+	}
+
+	void Window::toggleFullScreen()
+	{
+		bool isFullScreen = SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN;
+
+		SDL_SetWindowFullscreen(m_window,!isFullScreen);
 	}
 	void Window::draw(std::string text)
 	{
-		SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
+		SDL_Color White{ 255,255,255,255 };
+
+
+		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
 
 		SDL_RenderClear(m_renderer);
 
-		SDL_Color White{ 255,255,255,255 };
+		int windowW = 0;
+		int windowH = 0;
+
+		SDL_GetWindowSize(m_window, &windowW, &windowH);
+
+		SDL_FRect backgroundRect{ 0.0f, 0.0f, 0.0f, 0.0f};
+
+		
+		SDL_GetTextureSize(m_background, &backgroundRect.w, &backgroundRect.h);
+
+		float ratio = windowW / backgroundRect.w;
+
+		backgroundRect.w = backgroundRect.w * ratio;
+		backgroundRect.h = backgroundRect.h * ratio;
+
+		backgroundRect.y = (windowH - backgroundRect.h) / 2;
+
+		SDL_RenderTexture(m_renderer, m_background, nullptr, &backgroundRect);
 
 		SDL_Surface* surface = TTF_RenderText_Blended(m_font, text.c_str(), 0, White);
 

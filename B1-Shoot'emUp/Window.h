@@ -7,6 +7,8 @@ struct SDL_Renderer;
 
 struct TTF_Font;
 
+struct SDL_Texture;
+
 namespace shmup::core {
 
 	class Window
@@ -17,6 +19,8 @@ namespace shmup::core {
 
 		TTF_Font* m_font = nullptr;
 
+		SDL_Texture* m_background = nullptr;
+
 
 	public:
 
@@ -25,6 +29,8 @@ namespace shmup::core {
 		~Window();
 
 		bool isLoaded() const;
+
+		void toggleFullScreen();
 		
 		void draw(std::string text);
 	};
