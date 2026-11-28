@@ -1,14 +1,10 @@
 #include "App.h"
 #include <iostream>
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 int main(int argc, char* argv[])
 {
-	if (!SDL_Init(SDL_INIT_VIDEO)) {
-		std::cout << SDL_GetError();
-		return 1;
-	}
-
 	int result = 0;
 
 	{
@@ -17,6 +13,5 @@ int main(int argc, char* argv[])
 		result = app.run();
 	}
 
-	SDL_Quit();
 	return result;
 }

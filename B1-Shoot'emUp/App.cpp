@@ -1,13 +1,13 @@
 #include "App.h"
-#include "Window.h"
 #include <iostream>
 #include <SDL3/SDL.h>
+#include <SDL3_ttf/SDL_ttf.h>
 
 namespace shmup::core {
 
 	bool App::isLoaded() const
 	{
-		return m_WindowName.isLoaded();
+		return m_WindowName.isLoaded() && m_SdlContext.isLoaded();
 	}
 
 	int App::run()
@@ -29,6 +29,9 @@ namespace shmup::core {
 					inGame = false;
 				}
 			}
+
+			m_WindowName.draw();
+
 		}
 
 
