@@ -1,7 +1,7 @@
 #include "Window.h"
 #include <iostream>
 #include <SDL3/SDL.h>
-
+#include <SDL3_ttf/SDL_ttf.h>
 
 namespace shmup::core {
 
@@ -23,6 +23,12 @@ namespace shmup::core {
 					std::cout << SDL_GetError();
 				}
 		}
+
+		m_font = TTF_OpenFont("assets/Orbitron-Bold.ttf", 48);
+
+		if (m_font == nullptr) {
+			std::cout << SDL_GetError();
+		}
 	}
 
 
@@ -37,11 +43,17 @@ namespace shmup::core {
 		{
 			SDL_DestroyWindow(m_window);
 		}	
+
+		if (m_font != nullptr) 
+		{
+			TTF_CloseFont(m_font);
+		}
+
 	}
 
 	bool Window::isLoaded() const
 	{
-		return m_window != nullptr;
+		return m_window != nullptr && m_renderer != nullptr && m_font != nullptr;
 
 	}
 	void Window::draw()
@@ -49,12 +61,6 @@ namespace shmup::core {
 		SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
 
 		SDL_RenderClear(m_renderer);
-
-		SDL_SetRenderDrawColor(m_renderer, 0, 255, 0, 255);
-
-		SDL_RenderDebugText(m_renderer, 100.0f, 100.0f, "Test");
-
-		SDL_SetRenderScale(m_renderer,4,4);
 
 		SDL_RenderPresent(m_renderer);
 

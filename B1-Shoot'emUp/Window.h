@@ -1,8 +1,11 @@
 #pragma once
+
 	
 struct SDL_Window;
 
 struct SDL_Renderer;
+
+struct TTF_Font;
 
 namespace shmup::core {
 
@@ -11,6 +14,9 @@ namespace shmup::core {
 		SDL_Window* m_window = nullptr;
 
 		SDL_Renderer* m_renderer = nullptr;
+
+		TTF_Font* m_font = nullptr;
+
 
 	public:
 
