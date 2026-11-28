@@ -1,5 +1,5 @@
 #pragma once
-
+#include <string>
 	
 struct SDL_Window;
 
@@ -26,7 +26,7 @@ namespace shmup::core {
 
 		bool isLoaded() const;
 		
-		void draw();
+		void draw(std::string text);
 	};
 
 }

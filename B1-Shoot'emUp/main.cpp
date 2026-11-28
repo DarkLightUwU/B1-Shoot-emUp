@@ -10,7 +10,7 @@ int main(int argc, char* argv[])
 	{
 		shmup::core::App app;
 		
-		result = app.run();
+		result = app.run(argv[1]);
 	}
 
 	return result;

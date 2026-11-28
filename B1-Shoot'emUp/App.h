@@ -1,6 +1,7 @@
 #pragma once
 #include "Window.h"
 #include "SdlContext.h"
+#include <string>
 
 namespace shmup::core {
 
@@ -14,7 +15,7 @@ namespace shmup::core {
 
 		bool isLoaded() const;
 
-		int run();
+		int run(std::string text);
 
 	};
 

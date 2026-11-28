@@ -2,6 +2,7 @@
 #include <iostream>
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <string>
 
 namespace shmup::core {
 
@@ -56,11 +57,25 @@ namespace shmup::core {
 		return m_window != nullptr && m_renderer != nullptr && m_font != nullptr;
 
 	}
-	void Window::draw()
+	void Window::draw(std::string text)
 	{
 		SDL_SetRenderDrawColor(m_renderer, 255, 0, 0, 255);
 
 		SDL_RenderClear(m_renderer);
+
+		SDL_Color White{ 255,255,255,255 };
+
+		SDL_Surface* surface = TTF_RenderText_Blended(m_font, text.c_str(), 0, White);
+
+		SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, surface);
+
+		SDL_FRect rect{ 100.0f, 100.0f, 0.0f, 0.0f };
+		SDL_GetTextureSize(texture, &rect.w, &rect.h);
+
+		SDL_RenderTexture(m_renderer, texture, nullptr, &rect);
+
+		SDL_DestroyTexture(texture);	
+		SDL_DestroySurface(surface);
 
 		SDL_RenderPresent(m_renderer);
 

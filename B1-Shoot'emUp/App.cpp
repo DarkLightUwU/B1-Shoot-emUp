@@ -2,6 +2,7 @@
 #include <iostream>
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <string>
 
 namespace shmup::core {
 
@@ -10,7 +11,7 @@ namespace shmup::core {
 		return m_WindowName.isLoaded() && m_SdlContext.isLoaded();
 	}
 
-	int App::run()
+	int App::run(std::string text)
 	{
 		if (isLoaded() != true) {
 			return 1;
@@ -30,7 +31,7 @@ namespace shmup::core {
 				}
 			}
 
-			m_WindowName.draw();
+			m_WindowName.draw(text);
 
 		}
 
