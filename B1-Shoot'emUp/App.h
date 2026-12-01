@@ -9,7 +9,7 @@ namespace shmup::core {
 	{
 
 		SdlContext m_SdlContext;
-		Window m_WindowName;
+		Window m_Window;
 
 	public:
 

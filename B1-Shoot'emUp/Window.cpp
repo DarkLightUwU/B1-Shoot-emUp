@@ -4,11 +4,14 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include <string>
 
+
+
+
 namespace shmup::core {
 
 	Window::Window()
 	{
-		SDL_Window* Window = SDL_CreateWindow("Core Digger", 1920, 1080, SDL_WINDOW_FULLSCREEN);
+		SDL_Window* Window = SDL_CreateWindow("Core Digger", 1920, 900, SDL_WINDOW_FULLSCREEN);
 
 		if (Window == nullptr) {
 			std::cout << SDL_GetError();
@@ -25,13 +28,14 @@ namespace shmup::core {
 				}
 		}
 
-		m_font = TTF_OpenFont("assets/Orbitron-Bold.ttf", 48);
+		m_font = TTF_OpenFont("assets/Oxanium-regular.ttf", 48);
 
 		if (m_font == nullptr) {
 			std::cout << SDL_GetError();
 		}
 
-		SDL_Surface* surface = SDL_LoadPNG("assets/background/zone/1zone.png");
+		SDL_Surface* surface = SDL_LoadPNG("assets/background/zone/zone1v2.png");
+		SDL_Surface* wall = SDL_LoadPNG("assets/background/zone/transi0.png");
 
 		if (surface == nullptr) {
 			std::cout << SDL_GetError();
@@ -44,37 +48,35 @@ namespace shmup::core {
 				std::cout << SDL_GetError();
 			}
 		}
+
+		if (wall == nullptr) {
+			std::cout << SDL_GetError();
+		}
+		else {
+			m_wall = SDL_CreateTextureFromSurface(m_renderer, wall);
+			SDL_DestroySurface(wall);
+
+			if (m_wall == nullptr) {
+				std::cout << SDL_GetError();
+			}
+		}
+
 	}
 
 
 	Window::~Window()
 	{
-		if (m_background != nullptr)
-		{
-			SDL_DestroyTexture(m_background);
-		}
-
-		if (m_renderer != nullptr)
-		{
-			SDL_DestroyRenderer(m_renderer);
-		}
-
-		if (m_window != nullptr) 
-		{
-			SDL_DestroyWindow(m_window);
-		}	
-
-		if (m_font != nullptr) 
-		{
-			TTF_CloseFont(m_font);
-		}
-
+		SAFE_DELETE2(m_background, SDL_DestroyTexture);
+		SAFE_DELETE2(m_renderer, SDL_DestroyRenderer);
+		SAFE_DELETE2(m_window, SDL_DestroyWindow);
+		SAFE_DELETE2(m_font, TTF_CloseFont);
+		SAFE_DELETE2(m_wall, SDL_DestroyTexture);		
 		
 	}
 
 	bool Window::isLoaded() const
 	{
-		return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && m_background != nullptr;
+		return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && m_background != nullptr && m_wall != nullptr;
 
 	}
 
@@ -84,7 +86,8 @@ namespace shmup::core {
 
 		SDL_SetWindowFullscreen(m_window,!isFullScreen);
 	}
-	void Window::draw(std::string text)
+
+	void Window::draw(std::string text) const
 	{
 		SDL_Color White{ 255,255,255,255 };
 
@@ -103,7 +106,7 @@ namespace shmup::core {
 		
 		SDL_GetTextureSize(m_background, &backgroundRect.w, &backgroundRect.h);
 
-		float ratio = windowW / backgroundRect.w;
+		float ratio = (windowW / backgroundRect.w);
 
 		backgroundRect.w = backgroundRect.w * ratio;
 		backgroundRect.h = backgroundRect.h * ratio;
@@ -112,7 +115,13 @@ namespace shmup::core {
 
 		SDL_RenderTexture(m_renderer, m_background, nullptr, &backgroundRect);
 
+		SDL_SetTextureColorMod(m_background, 92, 92, 92);
+
+		SDL_RenderTexture(m_renderer, m_wall, nullptr, &backgroundRect);
+
 		SDL_Surface* surface = TTF_RenderText_Blended(m_font, text.c_str(), 0, White);
+		
+
 
 		SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, surface);
 

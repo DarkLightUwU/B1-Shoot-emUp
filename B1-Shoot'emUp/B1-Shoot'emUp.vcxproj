@@ -125,8 +125,8 @@
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
     <PostBuildEvent>
-      <Command>xcopy /y /d "$(ProjectDir)external\SDL3-3.4.20\lib\x64\SDL3.dll" "$(OutDir)"
-xcopy /y /d "$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64\SDL3_ttf.dll" "$(OutDir)"</Command>
+      <Command>xcopy /y /d "$(ProjectDir)external\SDL3-3.4.20\lib\x64\SDL3.dll" 
+xcopy /y /d "$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64\SDL3_ttf.dll" </Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">

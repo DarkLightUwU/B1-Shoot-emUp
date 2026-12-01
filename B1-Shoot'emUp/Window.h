@@ -1,6 +1,9 @@
 #pragma once
 #include <string>
-	
+
+#define SAFE_DELETE(X) { if(X) { delete X; X = nullptr; } }
+#define SAFE_DELETE2(X, CALLEE) { if(X) { CALLEE(X); X = nullptr; } }
+
 struct SDL_Window;
 
 struct SDL_Renderer;
@@ -20,6 +23,7 @@ namespace shmup::core {
 		TTF_Font* m_font = nullptr;
 
 		SDL_Texture* m_background = nullptr;
+		SDL_Texture* m_wall = nullptr;
 
 
 	public:
@@ -32,7 +36,7 @@ namespace shmup::core {
 
 		void toggleFullScreen();
 		
-		void draw(std::string text);
+		void draw(std::string text) const;
 	};
 
 }

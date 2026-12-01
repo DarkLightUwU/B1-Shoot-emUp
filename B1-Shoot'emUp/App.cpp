@@ -8,7 +8,7 @@ namespace shmup::core {
 
 	bool App::isLoaded() const
 	{
-		return m_WindowName.isLoaded() && m_SdlContext.isLoaded();
+		return m_Window.isLoaded() && m_SdlContext.isLoaded();
 	}
 
 	int App::run(std::string text)
@@ -19,20 +19,20 @@ namespace shmup::core {
 
 		bool inGame = true;
 
-		while (inGame) 
+		while (inGame)
 		{
 			SDL_Event event;
 
-			while (SDL_PollEvent(&event)) 
+			while (SDL_PollEvent(&event))
 			{
-				if (event.type == SDL_EVENT_QUIT) 
+				if (event.type == SDL_EVENT_QUIT)
 				{
 					inGame = false;
 				}
 
 				if (event.type == SDL_EVENT_KEY_DOWN) {
 					if (event.key.key == SDLK_F11 && !event.key.repeat) {
-						m_WindowName.toggleFullScreen();
+						m_Window.toggleFullScreen();
 					}
 
 					if (event.key.key == SDLK_ESCAPE) {
@@ -41,7 +41,7 @@ namespace shmup::core {
 				}
 			}
 
-			m_WindowName.draw(text);
+			m_Window.draw(text);
 
 		}
 
