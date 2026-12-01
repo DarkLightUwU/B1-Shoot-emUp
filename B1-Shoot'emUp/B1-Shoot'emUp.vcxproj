@@ -149,12 +149,14 @@ xcopy /y /d "$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64\SDL3_ttf.dll" </Comman
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="App.cpp" />
+    <ClCompile Include="Level.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="SdlContext.cpp" />
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h" />
+    <ClInclude Include="Level.h" />
     <ClInclude Include="SdlContext.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>

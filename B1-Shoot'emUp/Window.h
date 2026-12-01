@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <vector>
 
 #define SAFE_DELETE(X) { if(X) { delete X; X = nullptr; } }
 #define SAFE_DELETE2(X, CALLEE) { if(X) { CALLEE(X); X = nullptr; } }
@@ -22,8 +23,8 @@ namespace shmup::core {
 
 		TTF_Font* m_font = nullptr;
 
-		SDL_Texture* m_background = nullptr;
-		SDL_Texture* m_wall = nullptr;
+		std::vector<SDL_Texture*> m_backgrounds;
+		std::vector<SDL_Texture*> m_walls;
 
 
 	public:
