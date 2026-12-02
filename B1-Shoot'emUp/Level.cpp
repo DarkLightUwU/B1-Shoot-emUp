@@ -4,6 +4,10 @@
 
 using namespace shmup::core;
 
+shmup::core::Level::Level()
+{
+}
+
 bool Level::open(const std::string& path)
 {
 	std::ifstream file(path);

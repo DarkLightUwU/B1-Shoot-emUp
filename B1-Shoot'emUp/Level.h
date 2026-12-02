@@ -13,6 +13,8 @@ namespace shmup::core {
 
 	public:
 
+		Level();
+
 		bool open(const std::string& path);
 
 		const std::vector<std::string>& getBackgroundNames() const;

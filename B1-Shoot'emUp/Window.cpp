@@ -1,4 +1,5 @@
 #include "Window.h"
+#include "Level.h"
 #include <iostream>
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -9,6 +10,34 @@
 
 
 using namespace shmup::core;
+
+bool shmup::core::Window::loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets)
+{
+	for (const std::string& name : names) {
+
+		std::string path = "assets/background/zone/" + name;
+
+		SDL_Surface* surface = SDL_LoadPNG(path.c_str());
+
+		if (surface == nullptr) {
+			return false;
+		}
+
+		SDL_Texture* texture(SDL_CreateTextureFromSurface(m_renderer, surface));
+
+		if (texture == nullptr) {
+			SDL_DestroySurface(surface);
+			return false;
+		}
+
+		backAssets.push_back(texture);
+
+
+		SDL_DestroySurface(surface);
+	}
+
+	return true;
+}
 
 Window::Window()
 {
@@ -35,58 +64,38 @@ Window::Window()
 		std::cout << SDL_GetError();
 	}
 
-	std::vector<std::string> backgroundNames = {
-		for (int i = 0; )
+	Level level;
+
+	if (!level.open("assets/level1.txt")) {
+		return;
 	}
 
-	SDL_Surface* surface = SDL_LoadPNG("assets/background/zone/zone3.png");
-	SDL_Surface* wall = SDL_LoadPNG("assets/background/zone/wall3.png");
+	
 
-	if (surface == nullptr) {
-		std::cout << SDL_GetError();
-	}
-	else {
-		m_backgrounds = SDL_CreateTextureFromSurface(m_renderer, surface);
-		SDL_DestroySurface(surface);
+	loadBackAsset(level.getBackgroundNames(), m_backgrounds);
 
-
-		if (m_backgrounds == nullptr) {
-			std::cout << SDL_GetError();
-		}
-		else {
-			SDL_SetTextureColorMod(m_backgrounds, 64, 64, 64);
-		}
+	for (SDL_Texture* background : m_backgrounds)
+	{
+		SDL_SetTextureColorMod(background, 64, 64, 64);
 	}
 
-	if (wall == nullptr) {
-		std::cout << SDL_GetError();
-	}
-	else {
-		m_walls = SDL_CreateTextureFromSurface(m_renderer, wall);
-		SDL_DestroySurface(wall);
+	loadBackAsset(level.getWallNames(), m_walls);
 
-		if (m_walls == nullptr) {
-			std::cout << SDL_GetError();
-		}
-	}
 
 }
 
 
 Window::~Window()
 {
-	SAFE_DELETE2(m_backgrounds, SDL_DestroyTexture);
-	SAFE_DELETE2(m_walls, SDL_DestroyTexture);
-	SAFE_DELETE2(m_renderer, SDL_DestroyRenderer);
-	SAFE_DELETE2(m_window, SDL_DestroyWindow);
-	SAFE_DELETE2(m_font, TTF_CloseFont);
-
+	SAFE_DELETE(m_renderer, SDL_DestroyRenderer);
+	SAFE_DELETE(m_window, SDL_DestroyWindow);
+	SAFE_DELETE(m_font, TTF_CloseFont);
 
 }
 
 bool Window::isLoaded() const
 {
-	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && m_backgrounds != nullptr && m_walls != nullptr;
+	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr;
 
 }
 
@@ -111,27 +120,25 @@ void Window::draw(std::string text) const
 
 	SDL_GetWindowSize(m_window, &windowW, &windowH);
 
-	SDL_FRect backgroundRect{ 0.0f, 0.0f, 0.0f, 0.0f };
+	for (int i = 0; i < m_backgrounds.size(); i++) {
+		float textureW = 0.0f;
+		float textureH = 0.0f;
 
+		SDL_GetTextureSize(m_backgrounds[i], &textureW, &textureH);
 
-	SDL_GetTextureSize(m_backgrounds, &backgroundRect.w, &backgroundRect.h);
+		float ratio = windowH / textureH;
 
-	float ratio = (windowW / backgroundRect.w);
+		float screenW = textureW * ratio;
+		float screenH = textureH * ratio;
 
-	backgroundRect.w = backgroundRect.w * ratio;
-	backgroundRect.h = backgroundRect.h * ratio;
+		SDL_FRect rect{ i * screenW, 0.0f, screenW, screenH };
 
-	backgroundRect.y = (windowH - backgroundRect.h) / 2;
+		SDL_RenderTexture(m_renderer, m_backgrounds[i], nullptr, &rect);
 
-	SDL_RenderTexture(m_renderer, m_backgrounds, nullptr, &backgroundRect);
-
-
-
-	SDL_RenderTexture(m_renderer, m_walls, nullptr, &backgroundRect);
+		SDL_RenderTexture(m_renderer, m_walls[i], nullptr, &rect);
+	}
 
 	SDL_Surface* surface = TTF_RenderText_Blended(m_font, text.c_str(), 0, White);
-
-
 
 	SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, surface);
 

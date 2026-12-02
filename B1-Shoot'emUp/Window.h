@@ -2,8 +2,7 @@
 #include <string>
 #include <vector>
 
-#define SAFE_DELETE(X) { if(X) { delete X; X = nullptr; } }
-#define SAFE_DELETE2(X, CALLEE) { if(X) { CALLEE(X); X = nullptr; } }
+#define SAFE_DELETE(X, CALLEE) { if(X) { CALLEE(X); X = nullptr; } }
 
 struct SDL_Window;
 
@@ -26,6 +25,7 @@ namespace shmup::core {
 		std::vector<SDL_Texture*> m_backgrounds;
 		std::vector<SDL_Texture*> m_walls;
 
+		bool loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets);
 
 	public:
 
@@ -38,6 +38,11 @@ namespace shmup::core {
 		void toggleFullScreen();
 		
 		void draw(std::string text) const;
+
+		
+
+
+
 	};
 
 }
