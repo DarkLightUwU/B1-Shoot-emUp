@@ -25,6 +25,8 @@ namespace shmup::core {
 		std::vector<SDL_Texture*> m_backgrounds;
 		std::vector<SDL_Texture*> m_walls;
 
+		float m_offset = 2 * 1672.0f;
+
 		bool loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets);
 
 	public:

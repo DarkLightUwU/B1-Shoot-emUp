@@ -3,4 +3,7 @@ transi_background_1.png transi_wall_1.png
 zone2.png wall2.png
 transi_background_2.png transi_wall_2.png
 zone3.png wall3.png
-transi_background_3.png transi_wall_1.png
+transi_background_3.png transi_wall_3.png
+zone4.png wall4.png
+transi_background_4.png transi_wall_4.png
+zone5.png wall5.png

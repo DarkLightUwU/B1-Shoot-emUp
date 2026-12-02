@@ -87,6 +87,12 @@ Window::Window()
 
 Window::~Window()
 {
+	for (SDL_Texture* background : m_backgrounds) {
+		SAFE_DELETE(background, SDL_DestroyTexture)
+	}
+	for (SDL_Texture* wall : m_walls) {
+		SAFE_DELETE(wall, SDL_DestroyTexture)
+	}
 	SAFE_DELETE(m_renderer, SDL_DestroyRenderer);
 	SAFE_DELETE(m_window, SDL_DestroyWindow);
 	SAFE_DELETE(m_font, TTF_CloseFont);
@@ -95,7 +101,7 @@ Window::~Window()
 
 bool Window::isLoaded() const
 {
-	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr;
+	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && !m_backgrounds.empty() && !m_walls.empty() && m_backgrounds.size() == m_walls.size();
 
 }
 
@@ -131,7 +137,7 @@ void Window::draw(std::string text) const
 		float screenW = textureW * ratio;
 		float screenH = textureH * ratio;
 
-		SDL_FRect rect{ i * screenW, 0.0f, screenW, screenH };
+		SDL_FRect rect{ i * screenW - m_offset, 0.0f, screenW, screenH };
 
 		SDL_RenderTexture(m_renderer, m_backgrounds[i], nullptr, &rect);
 
