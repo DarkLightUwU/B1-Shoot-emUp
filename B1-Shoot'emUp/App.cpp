@@ -4,49 +4,59 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include <string>
 
-namespace shmup::core {
+using namespace shmup::core;
 
-	bool App::isLoaded() const
-	{
-		return m_Window.isLoaded() && m_SdlContext.isLoaded();
+bool App::isLoaded() const
+{
+	return m_Window.isLoaded() && m_SdlContext.isLoaded();
+}
+
+int App::run(std::string text)
+{
+	if (isLoaded() != true) {
+		return 1;
 	}
 
-	int App::run(std::string text)
+	Uint64 lastTime = SDL_GetTicks();
+
+	bool inGame = true;
+
+	while (inGame)
 	{
-		if (isLoaded() != true) {
-			return 1;
-		}
+		SDL_Event event;
 
-		bool inGame = true;
+		Uint64 now = SDL_GetTicks();
 
-		while (inGame)
+		float deltaTime = (now - lastTime) / 1000.0f;
+
+		lastTime = now;
+
+		while (SDL_PollEvent(&event))
 		{
-			SDL_Event event;
-
-			while (SDL_PollEvent(&event))
+			if (event.type == SDL_EVENT_QUIT)
 			{
-				if (event.type == SDL_EVENT_QUIT)
-				{
-					inGame = false;
-				}
-
-				if (event.type == SDL_EVENT_KEY_DOWN) {
-					if (event.key.key == SDLK_F11 && !event.key.repeat) {
-						m_Window.toggleFullScreen();
-					}
-
-					if (event.key.key == SDLK_ESCAPE) {
-						inGame = false;
-					}
-				}
+				inGame = false;
 			}
 
-			m_Window.draw(text);
+			if (event.type == SDL_EVENT_KEY_DOWN) {
+				if (event.key.key == SDLK_F11 && !event.key.repeat) {
+					m_Window.toggleFullScreen();
+				}
 
+				if (event.key.key == SDLK_ESCAPE) {
+					inGame = false;
+				}
+			}
 		}
 
 
-		return 0;
+		m_Window.update(deltaTime);
+		m_Window.draw(text);
+
 	}
+
+
+	return 0;
+
 
 }
