@@ -161,3 +161,8 @@ void Window::draw(std::string text) const
 
 
 }
+
+void shmup::core::Window::update(float seconds)
+{
+	m_offset = m_offset + 200.0f * seconds;
+}

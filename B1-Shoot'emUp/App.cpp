@@ -17,11 +17,19 @@ int App::run(std::string text)
 		return 1;
 	}
 
+	Uint64 lastTime = SDL_GetTicks();
+
 	bool inGame = true;
 
 	while (inGame)
 	{
 		SDL_Event event;
+
+		Uint64 now = SDL_GetTicks();
+
+		float deltaTime = (now - lastTime) / 1000.0f;
+
+		lastTime = now;
 
 		while (SDL_PollEvent(&event))
 		{
@@ -41,6 +49,8 @@ int App::run(std::string text)
 			}
 		}
 
+
+		m_Window.update(deltaTime);
 		m_Window.draw(text);
 
 	}
