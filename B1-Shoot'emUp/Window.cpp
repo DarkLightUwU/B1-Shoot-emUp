@@ -119,7 +119,7 @@ Window::Window()
 
 	for (SDL_Texture* background : m_backgrounds)
 	{
-		SDL_SetTextureColorMod(background, 64, 64, 64);
+		SDL_SetTextureColorMod(background, 72, 72, 72);
 	}
 
 	loadBackAsset(level.getWallNames(), m_walls);
@@ -232,7 +232,7 @@ float shmup::core::Window::displayBackground(std::vector<SDL_Texture*> texture) 
 void shmup::core::Window::update(float seconds)
 {
 	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-		m_offset = m_offset + 20000.0f * seconds;
+		m_offset = m_offset + 2000.0f * seconds;
 	}
 
 	m_bossFrameTimer = m_bossFrameTimer + 1500.0f * seconds;
