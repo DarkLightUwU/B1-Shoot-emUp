@@ -12,6 +12,8 @@ struct TTF_Font;
 
 struct SDL_Texture;
 
+struct IMG_Animation;
+
 namespace shmup::core {
 
 	class Window
@@ -22,12 +24,23 @@ namespace shmup::core {
 
 		TTF_Font* m_font = nullptr;
 
+		IMG_Animation* m_boss = nullptr;
+
+		int m_bossFrame = 0;
+
+		float m_bossFrameTimer = 0.0f;
+
+		std::vector<SDL_Texture*> m_textureBoss;
 		std::vector<SDL_Texture*> m_backgrounds;
 		std::vector<SDL_Texture*> m_walls;
 
 		float m_offset = 0.0f;
 
 		bool loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets);
+
+		bool loadEntityAsset();
+
+		float sectionWidth() const;
 
 	public:
 
@@ -42,8 +55,6 @@ namespace shmup::core {
 		void draw(std::string text) const;
 
 		void update(float seconds);
-
-
 
 	};
 

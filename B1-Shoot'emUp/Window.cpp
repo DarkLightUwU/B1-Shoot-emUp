@@ -3,6 +3,7 @@
 #include <iostream>
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
+#include <SDL3_image/SDL_image.h>
 #include <string>
 #include <vector>
 
@@ -32,12 +33,54 @@ bool shmup::core::Window::loadBackAsset(const std::vector<std::string>& names, s
 
 		backAssets.push_back(texture);
 
-
 		SDL_DestroySurface(surface);
 	}
 
 	return true;
 }
+
+bool shmup::core::Window::loadEntityAsset()
+{
+	m_boss = IMG_LoadAnimation("assets/Entity/boss2.gif");
+
+	if (m_boss == nullptr) {
+		return false;
+	}
+
+	for (int i = 0; i < m_boss->count; i++) {
+
+		SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, m_boss->frames[i]);
+
+		if (texture == nullptr) {
+			return false;
+		}
+
+		m_textureBoss.push_back(texture);
+
+	}
+
+	return true;
+}
+
+float shmup::core::Window::sectionWidth() const
+{
+	int windowH;
+	int windowW;
+
+	float tw;
+	float th;
+
+	SDL_GetWindowSize(m_window, &windowW, &windowH);
+
+	SDL_GetTextureSize(m_backgrounds[0], &tw, &th);
+
+	float ratio = windowH / th;
+
+	float widthDisplay = tw * ratio;
+
+	return widthDisplay;
+}
+
 
 Window::Window()
 {
@@ -70,7 +113,7 @@ Window::Window()
 		return;
 	}
 
-	
+
 
 	loadBackAsset(level.getBackgroundNames(), m_backgrounds);
 
@@ -81,6 +124,7 @@ Window::Window()
 
 	loadBackAsset(level.getWallNames(), m_walls);
 
+	loadEntityAsset();
 
 }
 
@@ -93,15 +137,21 @@ Window::~Window()
 	for (SDL_Texture* wall : m_walls) {
 		SAFE_DELETE(wall, SDL_DestroyTexture)
 	}
+	SAFE_DELETE(m_boss, IMG_FreeAnimation);
+	for (SDL_Texture* texture : m_textureBoss)
+	{
+		SAFE_DELETE(texture, SDL_DestroyTexture);
+	}
 	SAFE_DELETE(m_renderer, SDL_DestroyRenderer);
 	SAFE_DELETE(m_window, SDL_DestroyWindow);
 	SAFE_DELETE(m_font, TTF_CloseFont);
+
 
 }
 
 bool Window::isLoaded() const
 {
-	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && !m_backgrounds.empty() && !m_walls.empty() && m_backgrounds.size() == m_walls.size();
+	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && !m_backgrounds.empty() && !m_walls.empty() && m_backgrounds.size() == m_walls.size() && m_boss != nullptr;
 
 }
 
@@ -144,6 +194,10 @@ void Window::draw(std::string text) const
 		SDL_RenderTexture(m_renderer, m_walls[i], nullptr, &rect);
 	}
 
+	SDL_FRect bossRect{ ((m_backgrounds.size() - 1) * sectionWidth() + (sectionWidth() * 0.75) - m_offset)/1.35, (windowH - (m_boss->h * 2)) / 2 , static_cast<float>(m_boss->w) * 2, static_cast<float>(m_boss->h) * 2 };
+
+	SDL_RenderTexture(m_renderer, m_textureBoss[m_bossFrame], nullptr, &bossRect);
+
 	SDL_Surface* surface = TTF_RenderText_Blended(m_font, text.c_str(), 0, White);
 
 	SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, surface);
@@ -164,5 +218,20 @@ void Window::draw(std::string text) const
 
 void shmup::core::Window::update(float seconds)
 {
-	m_offset = m_offset + 200.0f * seconds;
+	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
+		m_offset = m_offset + 20000.0f * seconds;
+	}
+
+	m_bossFrameTimer = m_bossFrameTimer + 1500.0f * seconds;
+
+	if (m_bossFrameTimer > m_boss->delays[m_bossFrame]) 
+	{
+		m_bossFrameTimer = 0.0f;
+		m_bossFrame++;
+		if (m_bossFrame > m_boss->count - 1) {
+			m_bossFrame = 0;
+		}
+	}
+
 }
+
