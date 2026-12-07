@@ -4,12 +4,16 @@
 
 using namespace shmup::game;
 
-shmup::game::Animation::~Animation()
+Animation::~Animation()
 {
-	if (m_gifEntity != nullptr) 
+	if (m_gifEntity != nullptr) IMG_FreeAnimation(m_gifEntity);
+
+	for (SDL_Texture* texture : m_textureEntity) {
+		if (texture != nullptr) SDL_DestroyTexture(texture);
+	}
 }
 
-bool shmup::game::Animation::loadEntityAsset(const std::string& path, SDL_Renderer* renderer)
+bool Animation::loadEntityAsset(const std::string& path, SDL_Renderer* renderer)
 {
 	m_gifEntity = IMG_LoadAnimation(path.c_str());
 
@@ -32,11 +36,26 @@ bool shmup::game::Animation::loadEntityAsset(const std::string& path, SDL_Render
 	return true;
 }
 
-void shmup::game::Animation::update(float seconds)
+void Animation::update(float seconds)
 {
+	if (m_gifEntity == nullptr) return;
+	
+	m_gifFrameTimer = m_gifFrameTimer + 1000.0f * seconds;
+
+	if (m_gifFrameTimer > m_gifEntity->delays[m_gifFrame])
+	{
+		m_gifFrameTimer = 0.0f;
+		m_gifFrame++;
+		if (m_gifFrame > m_gifEntity->count - 1) {
+			m_gifFrame = 0;
+		}
+	}
+
 }
 
-SDL_Texture* shmup::game::Animation::getCurrentFrame() const
+SDL_Texture* Animation::getCurrentFrame() const
 {
-	return nullptr;
+	if (m_textureEntity.empty()) return nullptr;
+	else return m_textureEntity[m_gifFrame];
+	
 }

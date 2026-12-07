@@ -114,11 +114,6 @@ Window::~Window()
 	for (SDL_Texture* wall : m_walls) {
 		SAFE_DELETE(wall, SDL_DestroyTexture)
 	}
-	SAFE_DELETE(m_boss, IMG_FreeAnimation);
-	for (SDL_Texture* texture : m_textureBoss)
-	{
-		SAFE_DELETE(texture, SDL_DestroyTexture);
-	}
 	SAFE_DELETE(m_renderer, SDL_DestroyRenderer);
 	SAFE_DELETE(m_window, SDL_DestroyWindow);
 	SAFE_DELETE(m_font, TTF_CloseFont);
@@ -210,17 +205,5 @@ void shmup::core::Window::update(float seconds)
 	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
 		m_offset = m_offset + 20.0f * seconds;
 	}
-
-	m_bossFrameTimer = m_bossFrameTimer + 1500.0f * seconds;
-
-	if (m_bossFrameTimer > m_boss->delays[m_bossFrame]) 
-	{
-		m_bossFrameTimer = 0.0f;
-		m_bossFrame++;
-		if (m_bossFrame > m_boss->count - 1) {
-			m_bossFrame = 0;
-		}
-	}
-
 }
 
