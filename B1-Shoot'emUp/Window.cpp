@@ -231,7 +231,7 @@ void shmup::core::Window::displayBackground(std::vector<SDL_Texture*> texture) c
 void shmup::core::Window::update(float seconds)
 {
 	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-		m_offset = m_offset + 2000.0f * seconds;
+		m_offset = m_offset + 20.0f * seconds;
 	}
 
 	m_bossFrameTimer = m_bossFrameTimer + 1500.0f * seconds;

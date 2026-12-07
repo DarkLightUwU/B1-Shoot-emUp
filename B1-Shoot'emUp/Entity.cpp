@@ -55,6 +55,11 @@ void Player::update(float seconds)
 
 void Player::draw(SDL_Renderer* renderer) const
 {
+	if (m_texture == nullptr) return;
+
+	SDL_FRect playerRect{ m_coordinateX,m_coordinateY,m_width,m_height };
+
+	SDL_RenderTexture(renderer, m_texture, nullptr, &playerRect);
 }
 
 

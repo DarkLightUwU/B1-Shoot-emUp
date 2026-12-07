@@ -100,6 +100,8 @@ namespace shmup::game {
 
 		void draw(SDL_Renderer* renderer) const override;
 
+		
+
 
 	};
 }

@@ -1,0 +1,34 @@
+#pragma once
+#include <vector>
+#include <string>
+
+struct IMG_Animation;
+
+struct SDL_Texture;
+
+namespace shmup::game {
+
+	class Animation
+	{
+		IMG_Animation* m_gifEntity = nullptr;
+
+		int m_gifFrame = 0;
+
+		float m_gifFrameTimer = 0.0f;
+
+		std::vector<SDL_Texture*> m_textureEntity;
+
+		
+
+	public:
+
+		~Animation();
+
+		bool loadEntityAsset();
+
+		void update(float seconds);
+
+		SDL_Texture* getCurrentFrame() const;
+	};
+
+}
