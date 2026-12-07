@@ -6,6 +6,8 @@ struct IMG_Animation;
 
 struct SDL_Texture;
 
+struct SDL_Renderer;
+
 namespace shmup::game {
 
 	class Animation
@@ -24,7 +26,7 @@ namespace shmup::game {
 
 		~Animation();
 
-		bool loadEntityAsset(const std::string& path);
+		bool loadEntityAsset(const std::string& path,SDL_Renderer* renderer);
 
 		void update(float seconds);
 

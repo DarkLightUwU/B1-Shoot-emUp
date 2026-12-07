@@ -39,29 +39,6 @@ bool shmup::core::Window::loadBackAsset(const std::vector<std::string>& names, s
 	return true;
 }
 
-bool shmup::core::Window::loadEntityAsset()
-{
-	m_boss = IMG_LoadAnimation("assets/Entity/boss2.gif");
-
-	if (m_boss == nullptr) {
-		return false;
-	}
-
-	for (int i = 0; i < m_boss->count; i++) {
-
-		SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, m_boss->frames[i]);
-
-		if (texture == nullptr) {
-			return false;
-		}
-
-		m_textureBoss.push_back(texture);
-
-	}
-
-	return true;
-}
-
 float shmup::core::Window::sectionWidth() const
 {
 	int windowH;
