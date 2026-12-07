@@ -24,7 +24,7 @@ namespace shmup::game {
 
 		~Animation();
 
-		bool loadEntityAsset();
+		bool loadEntityAsset(const std::string& path);
 
 		void update(float seconds);
 
