@@ -58,7 +58,7 @@ namespace shmup::core {
 		
 		void draw(std::string text) const;
 
-		float displayBackground(std::vector<SDL_Texture*> texture) const;
+		void displayBackground(std::vector<SDL_Texture*> texture) const;
 
 		void update(float seconds);
 

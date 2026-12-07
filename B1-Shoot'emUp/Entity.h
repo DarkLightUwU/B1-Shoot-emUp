@@ -1,55 +1,105 @@
 #pragma once
 #include <string>
 
+struct SDL_Texture;
+
+struct SDL_Renderer;
+
 namespace shmup::game {
 
 	class Entity {
-		int m_healthPoint;
+		
+	protected:
+
 		std::string m_name;
-		float m_speed;
+
+		float m_speed = 0;
+
+		float m_width = 0.0f;
+		float m_height = 0.0f;
+
+		float m_coordinateX = 0.0f;
+		float m_coordinateY = 0.0f;
+
+		SDL_Texture* m_texture = nullptr;
+
 
 	public:
 
 		Entity();
+		virtual ~Entity();
 
-		virtual int getHealthPoint();
+		virtual void update(float seconds) = 0;
 
+		virtual void draw(SDL_Renderer* renderer) const = 0;
+
+		void setTexture(SDL_Texture* texture);
+		
 	};
 
-	class Projectile : public Entity {
+	class Projectile final : public Entity {
 
 
 	public:
-		Projectile(std::string Name, float speed);
+		Projectile(std::string name, float speed);
+
+		void update(float seconds) override;
+
+		void draw(SDL_Renderer* renderer) const override;
+
+
 	};
 
 	class Character : public Entity {
 
+	protected:
+
+		int m_healthPoint = 0;
+
+		
 	public:
-		Character(std::string Name, int hp);
+		Character(std::string name, int hp,float speed);
+
+		int getHealthPoint() const;
+
+		
+	};
+
+	class Player final : public Character {
+
+	public:
+		Player(std::string name, int hp, float speed);
+
+		void update(float seconds) override;
+
+		void draw(SDL_Renderer* renderer) const override;
 
 	};
 
-	class Player : public Character {
+	class Enemy : public Character {
 
 	public:
-		Player(std::string Name, int Hp);
+
+		Enemy(std::string name, int hp, float speed);
+
+		void update(float seconds) override;
+
+		virtual void draw(SDL_Renderer* renderer) const override;
+
+
 	};
 
-	class Ennemy : public Character {
-
-	public:
-
-		Ennemy(std::string Name, int Hp);
-
-	};
-
-	class Boss : public Ennemy {
+	class Boss final : public Enemy {
 
 
 	public:
 
-		Boss(std::string Name,int Hp);
+		Boss(std::string name, int hp, float speed = 0);
+
+		void update(float seconds) override;
+
+		void draw(SDL_Renderer* renderer) const override;
+
 
 	};
 }

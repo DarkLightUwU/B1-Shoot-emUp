@@ -177,7 +177,7 @@ void Window::draw(std::string text) const
 
 	displayBackground(m_backgrounds);
 
-	SDL_FRect bossRect{ ((m_backgrounds.size() - 1) * sectionWidth() + (sectionWidth() * 0.75) - m_offset)/1.35, (windowH - (m_boss->h * 2)) / 2 , static_cast<float>(m_boss->w) * 2, static_cast<float>(m_boss->h) * 2 };
+	SDL_FRect bossRect{ ((m_backgrounds.size() - 1.0f) * sectionWidth() + (sectionWidth() * 0.75f) - m_offset)/1.35f, (windowH - (m_boss->h * 2.0f)) / 2.0f , static_cast<float>(m_boss->w) * 2, static_cast<float>(m_boss->h) * 2 };
 
 	SDL_RenderTexture(m_renderer, m_textureBoss[m_bossFrame], nullptr, &bossRect);
 
@@ -201,7 +201,7 @@ void Window::draw(std::string text) const
 
 }
 
-float shmup::core::Window::displayBackground(std::vector<SDL_Texture*> texture) const 
+void shmup::core::Window::displayBackground(std::vector<SDL_Texture*> texture) const 
 {
 	int windowW = 0;
 	int windowH = 0;
@@ -226,7 +226,6 @@ float shmup::core::Window::displayBackground(std::vector<SDL_Texture*> texture) 
 		SDL_RenderTexture(m_renderer, texture[i], nullptr, &rect);
 
 	}
-	return windowH,windowW;
 }
 
 void shmup::core::Window::update(float seconds)
