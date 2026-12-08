@@ -4,9 +4,6 @@
 
 using namespace shmup::core;
 
-shmup::core::Level::Level()
-{
-}
 
 bool Level::open(const std::string& path)
 {
@@ -14,20 +11,33 @@ bool Level::open(const std::string& path)
 
 	if (!file.is_open()) {
 		return false;
-		
+
 	}
 
 	m_backgroundNames.clear();
 	m_wallNames.clear();
+	m_playerName.clear();
+	m_bossName.clear();
 
 	std::string background;
 	std::string wall;
 
-	while (file >> background >> wall) {
-		m_backgroundNames.push_back(background);
-		m_wallNames.push_back(wall);
-	}
+	std::string keyword;
 
+	while (file >> keyword) {
+		if (keyword == "background") {
+			file >> background >> wall;
+			m_backgroundNames.push_back(background);
+			m_wallNames.push_back(wall);
+
+		}
+		else if (keyword == "player") {
+			file >> m_playerName;
+		}
+		else if (keyword == "boss") {
+			file >> m_bossName;
+		}
+	}
 	return true;
 }
 
@@ -39,4 +49,14 @@ const std::vector<std::string>& Level::getBackgroundNames() const
 const std::vector<std::string>& Level::getWallNames() const
 {
 	return m_wallNames;
+}
+
+const std::string& Level::getPlayerName() const
+{
+	return m_playerName;
+}
+
+const std::string& Level::getBossName() const
+{
+	return m_bossName;
 }
