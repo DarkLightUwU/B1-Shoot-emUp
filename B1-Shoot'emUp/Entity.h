@@ -5,7 +5,11 @@ struct SDL_Texture;
 
 struct SDL_Renderer;
 
+
+
 namespace shmup::game {
+
+	class Animation;
 
 	class Entity {
 		
@@ -56,9 +60,14 @@ namespace shmup::game {
 
 		int m_healthPoint = 0;
 
-		
+		Animation* m_animation = nullptr;
+
 	public:
 		Character(std::string name, int hp,float speed);
+
+		~Character();
+
+		bool loadAnimation(const std::string& path, SDL_Renderer* renderer);
 
 		int getHealthPoint() const;
 

@@ -1,7 +1,7 @@
 // FILE
 #include "Window.h"
 #include "Level.h"
-#include "Animation.h"
+#include "Entity.h"
 // LIBRARY
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -104,9 +104,14 @@ Window::Window()
 
 	loadBackAsset(level.getWallNames(), m_walls);
 
-	m_bossAnimation = new shmup::game::Animation;
+	shmup::game::Boss* boss = new shmup::game::Boss("The Heart",1220,0.0f);
 
-	m_bossAnimation->loadEntityAsset("assets/Entity/" + level.getBossName(), m_renderer);
+	boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer);
+
+	m_entities.push_back(boss);
+
+
+
 }
 
 
@@ -118,8 +123,11 @@ Window::~Window()
 	for (SDL_Texture* wall : m_walls) {
 		SAFE_DELETE(wall, SDL_DestroyTexture)
 	}
-	delete m_bossAnimation;
-	m_bossAnimation = nullptr;
+	for (shmup::game::Entity* entity : m_entities) {
+
+		delete entity;
+		entity = nullptr;
+	}
 	SAFE_DELETE(m_renderer, SDL_DestroyRenderer);
 	SAFE_DELETE(m_window, SDL_DestroyWindow);
 	SAFE_DELETE(m_font, TTF_CloseFont);
@@ -129,7 +137,7 @@ Window::~Window()
 
 bool Window::isLoaded() const
 {
-	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && !m_backgrounds.empty() && !m_walls.empty() && m_backgrounds.size() == m_walls.size() && m_bossAnimation != nullptr;
+	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && !m_backgrounds.empty() && !m_walls.empty() && m_backgrounds.size() == m_walls.size() && !m_entities.empty();
 
 }
 
@@ -148,24 +156,12 @@ void Window::draw(std::string text) const
 	int windowH = 0;
 
 	SDL_GetWindowSize(m_window, &windowW, &windowH);
-
+	
 	SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
 
 	SDL_RenderClear(m_renderer);
 
 	displayBackground(m_backgrounds);
-
-	float bossW = 0;
-	float bossH = 0;
-
-	if (m_bossAnimation->getCurrentFrame() != nullptr) {
-
-		SDL_GetTextureSize(m_bossAnimation->getCurrentFrame(), &bossW, &bossH);
-
-		SDL_FRect bossRect{ ((m_backgrounds.size() - 1.0f) * sectionWidth() + (sectionWidth() * 0.55f) - m_offset), (windowH - (bossH * 2.0f)) / 2.0f , bossW * 2, bossH * 2 };
-
-		SDL_RenderTexture(m_renderer, m_bossAnimation->getCurrentFrame(), nullptr, &bossRect);
-	}
 
 	displayBackground(m_walls);
 
@@ -187,7 +183,7 @@ void Window::draw(std::string text) const
 
 }
 
-void shmup::core::Window::displayBackground(std::vector<SDL_Texture*> texture) const
+void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 {
 	int windowW = 0;
 	int windowH = 0;
@@ -214,12 +210,10 @@ void shmup::core::Window::displayBackground(std::vector<SDL_Texture*> texture) c
 	}
 }
 
-void shmup::core::Window::update(float seconds)
+void Window::update(float seconds)
 {
 	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
 		m_offset = m_offset + 20.0f * seconds;
 	}
-
-	m_bossAnimation->update(seconds);
 }
 

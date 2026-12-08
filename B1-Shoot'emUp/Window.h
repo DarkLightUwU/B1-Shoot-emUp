@@ -6,6 +6,7 @@
 
 namespace shmup::game {
 	class Animation;
+	class Entity;
 }
 struct SDL_Window;
 
@@ -14,6 +15,8 @@ struct SDL_Renderer;
 struct TTF_Font;
 
 struct SDL_Texture;
+
+struct IMG_Animation;
 
 namespace shmup::core {
 
@@ -30,7 +33,7 @@ namespace shmup::core {
 
 		float m_offset = 0.0f;
 
-		shmup::game::Animation* m_bossAnimation = nullptr;
+		std::vector<shmup::game::Entity*> m_entities;
 
 		bool loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets);
 
@@ -48,7 +51,7 @@ namespace shmup::core {
 
 		void draw(std::string text) const;
 
-		void displayBackground(std::vector<SDL_Texture*> texture) const;
+		void displayBackground(const std::vector<SDL_Texture*>& texture) const;
 
 		void update(float seconds);
 
