@@ -5,6 +5,8 @@ struct SDL_Texture;
 
 struct SDL_Renderer;
 
+struct TTF_Font;
+
 
 
 namespace shmup::game {
@@ -35,9 +37,13 @@ namespace shmup::game {
 
 		virtual void update(float seconds) = 0;
 
-		virtual void draw(SDL_Renderer* renderer) const = 0;
+		virtual void draw(SDL_Renderer* renderer, float cameraX) const = 0;
 
 		void setTexture(SDL_Texture* texture);
+
+		void setPosition(float positionX, float positionY);
+
+		virtual void drawOverlay(SDL_Renderer* renderer, float cameraX) const;
 		
 	};
 
@@ -49,7 +55,7 @@ namespace shmup::game {
 
 		void update(float seconds) override;
 
-		void draw(SDL_Renderer* renderer) const override;
+		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
 
 	};
@@ -58,7 +64,9 @@ namespace shmup::game {
 
 	protected:
 
+		int m_maxHealthPoint = 0;
 		int m_healthPoint = 0;
+		
 
 		Animation* m_animation = nullptr;
 
@@ -68,6 +76,8 @@ namespace shmup::game {
 		~Character();
 
 		bool loadAnimation(const std::string& path, SDL_Renderer* renderer);
+
+		int getMaxHealthPoint() const;
 
 		int getHealthPoint() const;
 
@@ -81,7 +91,7 @@ namespace shmup::game {
 
 		void update(float seconds) override;
 
-		void draw(SDL_Renderer* renderer) const override;
+		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
 	};
 
@@ -93,24 +103,31 @@ namespace shmup::game {
 
 		void update(float seconds) override;
 
-		virtual void draw(SDL_Renderer* renderer) const override;
-
+		virtual void draw(SDL_Renderer* renderer, float cameraX) const override;
 
 	};
 
 	class Boss final : public Enemy {
 
+		float m_scale = 2.3f;
+
+		TTF_Font* m_font = nullptr;
 
 	public:
 
+		
+
 		Boss(std::string name, int hp, float speed = 0);
+
+		~Boss();
 
 		void update(float seconds) override;
 
-		void draw(SDL_Renderer* renderer) const override;
+		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
-		
+		void drawHealthBar(SDL_Renderer* renderer) const;
 
+		void drawOverlay(SDL_Renderer* renderer, float cameraX) const override;
 
 	};
 }

@@ -108,6 +108,8 @@ Window::Window()
 
 	boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer);
 
+	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
+
 	m_entities.push_back(boss);
 
 
@@ -151,11 +153,6 @@ void Window::toggleFullScreen()
 void Window::draw(std::string text) const
 {
 	SDL_Color White{ 255,255,255,255 };
-
-	int windowW = 0;
-	int windowH = 0;
-
-	SDL_GetWindowSize(m_window, &windowW, &windowH);
 	
 	SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
 
@@ -163,7 +160,15 @@ void Window::draw(std::string text) const
 
 	displayBackground(m_backgrounds);
 
+	for (shmup::game::Entity* entity : m_entities) {
+		entity->draw(m_renderer,m_offset);
+	}
+
 	displayBackground(m_walls);
+
+	for (shmup::game::Entity* entity : m_entities) {
+		entity->drawOverlay(m_renderer, m_offset);
+	}
 
 	SDL_Surface* surface = TTF_RenderText_Blended(m_font, text.c_str(), 0, White);
 
@@ -213,7 +218,11 @@ void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 void Window::update(float seconds)
 {
 	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-		m_offset = m_offset + 20.0f * seconds;
+		m_offset = m_offset + 2000.0f * seconds;
+	}
+
+	for (shmup::game::Entity* entity : m_entities) {
+		entity->update(seconds);
 	}
 }
 
