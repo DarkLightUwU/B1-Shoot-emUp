@@ -16,7 +16,7 @@ struct TTF_Font;
 
 struct SDL_Texture;
 
-struct IMG_Animation;
+struct SDL_Surface;
 
 namespace shmup::core {
 
@@ -26,12 +26,17 @@ namespace shmup::core {
 
 		SDL_Renderer* m_renderer = nullptr;
 
+		SDL_Surface* m_logo = nullptr;
+
 		TTF_Font* m_font = nullptr;
 
 		std::vector<SDL_Texture*> m_backgrounds;
 		std::vector<SDL_Texture*> m_walls;
 
 		float m_offset = 0.0f;
+
+		int outputW = 0;
+		int outputH = 0;
 
 		std::vector<shmup::game::Entity*> m_entities;
 

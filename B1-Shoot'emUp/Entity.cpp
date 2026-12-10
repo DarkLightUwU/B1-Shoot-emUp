@@ -5,6 +5,10 @@
 
 using namespace shmup::game;
 
+////////////////////////////////////////////////////////////////////////////
+////////////             Entity              //////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
 Entity::Entity()
 {
 }
@@ -29,6 +33,21 @@ void shmup::game::Entity::drawOverlay(SDL_Renderer* renderer, float cameraX) con
 {
 }
 
+float shmup::game::Entity::computeScale(int windowHeight, float textureHeight) const
+{
+	return windowHeight * m_heightFraction / textureHeight;
+}
+
+void shmup::game::Entity::setScreenSize(float width, float height)
+{
+	m_height = height;
+	m_width = width;
+}
+
+////////////////////////////////////////////////////////////////////////////
+////////////             Projectile             ///////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
 Projectile::Projectile(std::string name, float speed)
 {
 	m_name = name;
@@ -43,7 +62,9 @@ void Projectile::draw(SDL_Renderer* renderer, float cameraX) const
 {
 }
 
-
+////////////////////////////////////////////////////////////////////////////
+////////////             Character              ///////////////////////////
+//////////////////////////////////////////////////////////////////////////
 
 Character::Character(std::string name, int hp, float speed)
 {
@@ -80,24 +101,66 @@ int Character::getHealthPoint() const
 	return m_healthPoint;
 }
 
+////////////////////////////////////////////////////////////////////////////
+////////////             Player              //////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
 Player::Player(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
+	m_heightFraction = 0.1f;
+	m_coordinateY = 400;
 }
 
 void Player::update(float seconds)
 {
 	m_animation->update(seconds);
+
+	const bool* keys = SDL_GetKeyboardState(nullptr);
+
+	if (keys[SDL_SCANCODE_RIGHT] || keys[SDL_SCANCODE_D]) {
+		m_coordinateX += m_speed * seconds;
+	}
+	else if (keys[SDL_SCANCODE_LEFT] || keys[SDL_SCANCODE_A]) {
+		m_coordinateX -= m_speed * seconds;
+	}
+
+	if (keys[SDL_SCANCODE_UP] || keys[SDL_SCANCODE_W]) {
+		m_coordinateY -= m_speed * seconds;
+	}
+	else if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) {
+		m_coordinateY += m_speed * seconds;
+	}
 }
 
 void Player::draw(SDL_Renderer* renderer, float cameraX) const
 {
-	if (m_texture == nullptr) return;
+	float playerW;
+	float playerH;
 
-	SDL_FRect playerRect{ m_coordinateX,m_coordinateY,m_width,m_height };
+	SDL_Texture* frame;
 
-	SDL_RenderTexture(renderer, m_texture, nullptr, &playerRect);
+	frame = m_animation->getCurrentFrame();
+
+	if (frame == nullptr) return;
+
+	SDL_GetTextureSize(frame, &playerW, &playerH);
+
+	int outputW;
+	int outputH;
+
+	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
+
+	float scale = computeScale(outputH, playerH);
+
+	SDL_FRect playerRect{ m_coordinateX, m_coordinateY,playerW * scale, playerH * scale };
+
+	SDL_RenderTexture(renderer, frame, nullptr, &playerRect);
+
 }
 
+////////////////////////////////////////////////////////////////////////////
+////////////             Enemy              ///////////////////////////////
+//////////////////////////////////////////////////////////////////////////
 
 Enemy::Enemy(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
@@ -112,12 +175,19 @@ void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
 {
 }
 
+
+////////////////////////////////////////////////////////////////////////////
+////////////             BOSS              ////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
 Boss::Boss(std::string name, int hp, float speed) : Enemy(name, hp, speed)
 {
 	m_font = TTF_OpenFont("assets/Orbitron-Bold.ttf", 30);
+
+	m_heightFraction = 0.6f;
 }
 
-shmup::game::Boss::~Boss()
+Boss::~Boss()
 {
 	if (m_font != nullptr) TTF_CloseFont(m_font);
 }
@@ -146,9 +216,11 @@ void Boss::draw(SDL_Renderer* renderer, float cameraX) const
 
 	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
 
-	float bossY = (outputH - bossH * m_scale) / 2;
+	float scale = computeScale(outputH, bossH);
 
-	SDL_FRect bossRect{ m_coordinateX - cameraX,bossY,bossW * m_scale,bossH * m_scale};
+	float bossY = (outputH - bossH * scale) / 2;
+
+	SDL_FRect bossRect{ m_coordinateX - cameraX,bossY,bossW * scale,bossH * scale };
 
 	SDL_RenderTexture(renderer, frame, nullptr, &bossRect);
 
@@ -156,10 +228,10 @@ void Boss::draw(SDL_Renderer* renderer, float cameraX) const
 
 void shmup::game::Boss::drawHealthBar(SDL_Renderer* renderer) const
 {
-	
 
-	int outputW;
-	int outputH;	
+
+	int outputW = 0;
+	int outputH = 0;
 
 	float margin = 40.0f;
 
@@ -201,14 +273,14 @@ void shmup::game::Boss::drawHealthBar(SDL_Renderer* renderer) const
 	SDL_Color White{ 255,255,255,255 };
 
 	if (m_font == nullptr) return;
-	
+
 	SDL_Surface* surface = TTF_RenderText_Blended(m_font, percentHpRemain.c_str(), 0, White);
 
 	if (surface == nullptr) return;
 
 	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
 
-	SDL_FRect percentRect{0.0f ,0.0f ,0.0f ,0.0f };
+	SDL_FRect percentRect{ 0.0f ,0.0f ,0.0f ,0.0f };
 
 	SDL_GetTextureSize(texture, &percentRect.w, &percentRect.h);
 
@@ -227,7 +299,7 @@ void shmup::game::Boss::drawOverlay(SDL_Renderer* renderer, float cameraX) const
 	float bossW;
 	float bossH;
 
-	
+
 
 	SDL_Texture* frame;
 
@@ -242,9 +314,11 @@ void shmup::game::Boss::drawOverlay(SDL_Renderer* renderer, float cameraX) const
 
 	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
 
-	float bossY = (outputH - bossH * m_scale) / 2;
+	float scale = computeScale(outputH, bossH);
 
-	SDL_FRect bossRect{ m_coordinateX - cameraX,bossY,bossW * m_scale,bossH * m_scale };
+	float bossY = (outputH - bossH * scale) / 2;
+
+	SDL_FRect bossRect{ m_coordinateX,bossY,bossW * scale,bossH * scale };
 
 	if (bossRect.x + bossRect.w <= outputW) {
 		drawHealthBar(renderer);

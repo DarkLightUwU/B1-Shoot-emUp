@@ -81,6 +81,14 @@ Window::Window()
 		}
 	}
 
+	m_logo = SDL_LoadPNG("assets/logo.png");
+
+	if (m_logo == nullptr) {
+		std::cout << SDL_GetError();
+	}
+
+	SDL_SetWindowIcon(Window, m_logo);
+
 	m_font = TTF_OpenFont("assets/Oxanium-regular.ttf", 48);
 
 	if (m_font == nullptr) {
@@ -104,11 +112,24 @@ Window::Window()
 
 	loadBackAsset(level.getWallNames(), m_walls);
 
+	shmup::game::Player* player = new shmup::game::Player("Test1",100, 300.0f);
+
+	if (!player->loadAnimation("assets/Entity/" + level.getPlayerName(), m_renderer)) {
+		delete player;
+		return;
+	}
+
 	shmup::game::Boss* boss = new shmup::game::Boss("The Heart",1220,0.0f);
 
-	boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer);
+	if (!boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer)) {
+		delete boss;
+		delete player;
+		return;
+	}
 
 	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
+
+	m_entities.push_back(player);
 
 	m_entities.push_back(boss);
 
@@ -119,6 +140,7 @@ Window::Window()
 
 Window::~Window()
 {
+	SAFE_DELETE(m_logo, SDL_DestroySurface);
 	for (SDL_Texture* background : m_backgrounds) {
 		SAFE_DELETE(background, SDL_DestroyTexture)
 	}
@@ -139,7 +161,7 @@ Window::~Window()
 
 bool Window::isLoaded() const
 {
-	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && !m_backgrounds.empty() && !m_walls.empty() && m_backgrounds.size() == m_walls.size() && !m_entities.empty();
+	return m_window != nullptr && m_renderer != nullptr && m_font != nullptr && !m_backgrounds.empty() && !m_walls.empty() && m_backgrounds.size() == m_walls.size() && !m_entities.empty() && m_logo != nullptr;
 
 }
 
@@ -162,6 +184,7 @@ void Window::draw(std::string text) const
 
 	for (shmup::game::Entity* entity : m_entities) {
 		entity->draw(m_renderer,m_offset);
+
 	}
 
 	displayBackground(m_walls);
@@ -218,10 +241,13 @@ void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 void Window::update(float seconds)
 {
 	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-		m_offset = m_offset + 2000.0f * seconds;
+		m_offset = m_offset + 20.0f * seconds;
 	}
 
+	SDL_GetRenderOutputSize(m_renderer, &outputW, &outputH);
+
 	for (shmup::game::Entity* entity : m_entities) {
+		entity->setScreenSize(outputW,outputH);
 		entity->update(seconds);
 	}
 }

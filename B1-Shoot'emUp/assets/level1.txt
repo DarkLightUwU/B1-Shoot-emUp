@@ -10,4 +10,4 @@ background zone5.png wall5.png
 
 player player.gif
 
-boss boss1.gif
+boss boss2.gif
