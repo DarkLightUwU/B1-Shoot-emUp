@@ -247,7 +247,7 @@ void Window::update(float seconds)
 	SDL_GetRenderOutputSize(m_renderer, &outputW, &outputH);
 
 	for (shmup::game::Entity* entity : m_entities) {
-		entity->setScreenSize(outputW,outputH);
+		entity->setScreenSize(static_cast<float>(outputW), static_cast<float>(outputH));
 		entity->update(seconds);
 	}
 }

@@ -40,8 +40,8 @@ float shmup::game::Entity::computeScale(int windowHeight, float textureHeight) c
 
 void shmup::game::Entity::setScreenSize(float width, float height)
 {
-	m_height = height;
-	m_width = width;
+	m_screenH = height;
+	m_screenW = width;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -130,6 +130,36 @@ void Player::update(float seconds)
 	else if (keys[SDL_SCANCODE_DOWN] || keys[SDL_SCANCODE_S]) {
 		m_coordinateY += m_speed * seconds;
 	}
+
+	SDL_Texture* frame;
+	float playerW;
+	float playerH;
+
+	frame = m_animation->getCurrentFrame();
+
+	if (frame == nullptr) return;
+
+	SDL_GetTextureSize(frame, &playerW, &playerH);
+	float scale = computeScale(static_cast<int>(m_screenH), playerH);
+
+	float displayW = scale * playerW;
+	float displayH = scale * playerH;
+
+	if (m_coordinateX < 0) {
+		m_coordinateX = 0;
+	}
+	else if (m_coordinateX > 0.55 * m_screenW) {
+		m_coordinateX = 0.55 * static_cast<double>(m_screenW);
+	} 
+	else if (m_coordinateY < 0) {
+		m_coordinateY = 0;
+	}
+	else if (m_coordinateY > m_screenH) {
+		m_coordinateY = static_cast<double>(m_screenH);
+	}
+	
+
+
 }
 
 void Player::draw(SDL_Renderer* renderer, float cameraX) const
