@@ -116,7 +116,7 @@ namespace shmup::game {
 //////////////////////////////////////////////////////////////////////////
 	class Player final : public Character {
 
-		float m_fireDelay = 0.2f;
+		float m_fireDelay = 0.4f;
 		float m_fireTimer = 0.0f;
 
 		bool m_shotReady = false;

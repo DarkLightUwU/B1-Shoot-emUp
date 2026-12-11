@@ -61,8 +61,8 @@ Projectile::Projectile(std::string name, float velocityX, float velocityY, int d
 
 	m_damage = damage;
 
-	m_width = 30.0f;
-	m_height = 8.0f;
+	m_width = 35.0f;
+	m_height = 4.0f;
 }
 
 void Projectile::update(float seconds)
