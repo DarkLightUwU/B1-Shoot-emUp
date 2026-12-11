@@ -37,6 +37,8 @@ namespace shmup::game {
 
 		float m_heightFraction = 0.1f;
 
+		bool m_isAlive = true;
+
 
 
 	public:
@@ -57,6 +59,8 @@ namespace shmup::game {
 		float computeScale(int windowHeight, float textureHeight) const;
 
 		void setScreenSize(float width, float height);
+
+		bool isAlive() const;
 		
 	};
 
@@ -65,9 +69,13 @@ namespace shmup::game {
 //////////////////////////////////////////////////////////////////////////
 	class Projectile final : public Entity {
 
+		float m_velocityX = 0.0f;
+		float m_velocityY = 0.0f;
+
+		int m_damage = 0;
 
 	public:
-		Projectile(std::string name, float speed);
+		Projectile(std::string name, float velocityX, float velocityY, int damage);
 
 		void update(float seconds) override;
 
@@ -108,12 +116,25 @@ namespace shmup::game {
 //////////////////////////////////////////////////////////////////////////
 	class Player final : public Character {
 
+		float m_fireDelay = 0.2f;
+		float m_fireTimer = 0.0f;
+
+		bool m_shotReady = false;
+
 	public:
 		Player(std::string name, int hp, float speed);
 
 		void update(float seconds) override;
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
+
+		float getCoordinateX() const;
+		float getCoordinateY() const;
+
+		float getHeight() const;
+		float getWidth() const;
+
+		bool consumeShot();
 
 	};
 

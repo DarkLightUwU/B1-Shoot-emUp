@@ -7,6 +7,7 @@
 namespace shmup::game {
 	class Animation;
 	class Entity;
+	class Player;
 }
 struct SDL_Window;
 
@@ -35,14 +36,16 @@ namespace shmup::core {
 
 		float m_offset = 0.0f;
 
-		int outputW = 0;
-		int outputH = 0;
+		int m_outputW = 0;
+		int m_outputH = 0;
 
 		std::vector<shmup::game::Entity*> m_entities;
 
 		bool loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets);
 
 		float sectionWidth() const;
+
+		shmup::game::Player* m_player = nullptr;
 
 	public:
 

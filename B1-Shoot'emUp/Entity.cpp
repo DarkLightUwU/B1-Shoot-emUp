@@ -44,22 +44,51 @@ void shmup::game::Entity::setScreenSize(float width, float height)
 	m_screenW = width;
 }
 
+bool shmup::game::Entity::isAlive() const
+{
+	return m_isAlive;
+}
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
-Projectile::Projectile(std::string name, float speed)
+Projectile::Projectile(std::string name, float velocityX, float velocityY, int damage)
 {
 	m_name = name;
-	m_speed = speed;
+	m_velocityX = velocityX;
+	m_velocityY = velocityY;
+
+	m_damage = damage;
+
+	m_width = 30.0f;
+	m_height = 8.0f;
 }
 
 void Projectile::update(float seconds)
 {
+	m_coordinateX += m_velocityX * seconds;
+	m_coordinateY += m_velocityY * seconds;
+
+	if (m_coordinateX > m_screenW) {
+		m_isAlive = false;
+	}
+
+	if (m_coordinateY + m_height < 0 || m_coordinateY > m_screenH) {
+		m_isAlive = false;
+	}
+
+
+
 }
 
 void Projectile::draw(SDL_Renderer* renderer, float cameraX) const
 {
+	SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
+
+	SDL_FRect projectileRect{ m_coordinateX, m_coordinateY, m_width, m_height };
+
+	SDL_RenderFillRect(renderer, &projectileRect);
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -84,9 +113,7 @@ shmup::game::Character::~Character()
 
 bool shmup::game::Character::loadAnimation(const std::string& path, SDL_Renderer* renderer)
 {
-	m_animation->loadEntityAsset(path, renderer);
-
-	if (m_animation == nullptr) return false;
+	if (!m_animation->loadEntityAsset(path, renderer)) return false;
 
 	return true;
 }
@@ -131,6 +158,14 @@ void Player::update(float seconds)
 		m_coordinateY += m_speed * seconds;
 	}
 
+	if (m_fireTimer <= 0) {
+
+		m_shotReady = true;
+		m_fireTimer = m_fireDelay;
+	}
+
+	m_fireTimer -= seconds;
+
 	SDL_Texture* frame;
 	float playerW;
 	float playerH;
@@ -145,19 +180,26 @@ void Player::update(float seconds)
 	float displayW = scale * playerW;
 	float displayH = scale * playerH;
 
+	m_width = displayW;
+	m_height = displayH;
+
 	if (m_coordinateX < 0) {
 		m_coordinateX = 0;
 	}
-	else if (m_coordinateX > 0.55 * m_screenW) {
-		m_coordinateX = 0.55 * static_cast<double>(m_screenW);
+	else if (m_coordinateX > 0.55f * m_screenW - displayW) {
+		m_coordinateX = 0.55f * m_screenW - displayW;
 	} 
-	else if (m_coordinateY < 0) {
+
+	if (m_coordinateY < 0) {
 		m_coordinateY = 0;
 	}
-	else if (m_coordinateY > m_screenH) {
-		m_coordinateY = static_cast<double>(m_screenH);
+	else if (m_coordinateY > m_screenH - displayH) {
+		m_coordinateY = m_screenH - displayH;
 	}
 	
+
+
+
 
 
 }
@@ -175,6 +217,7 @@ void Player::draw(SDL_Renderer* renderer, float cameraX) const
 
 	SDL_GetTextureSize(frame, &playerW, &playerH);
 
+
 	int outputW;
 	int outputH;
 
@@ -186,6 +229,35 @@ void Player::draw(SDL_Renderer* renderer, float cameraX) const
 
 	SDL_RenderTexture(renderer, frame, nullptr, &playerRect);
 
+}
+
+float shmup::game::Player::getCoordinateX() const
+{
+	return m_coordinateX;
+}
+
+float shmup::game::Player::getCoordinateY() const
+{
+	return m_coordinateY;
+}
+
+float shmup::game::Player::getHeight() const
+{
+	return m_height;
+}
+
+float shmup::game::Player::getWidth() const
+{
+	return m_width;
+}
+
+bool shmup::game::Player::consumeShot()
+{
+	if (m_shotReady == true) {
+		m_shotReady = false;
+		return true;
+	}
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -348,7 +420,7 @@ void shmup::game::Boss::drawOverlay(SDL_Renderer* renderer, float cameraX) const
 
 	float bossY = (outputH - bossH * scale) / 2;
 
-	SDL_FRect bossRect{ m_coordinateX,bossY,bossW * scale,bossH * scale };
+	SDL_FRect bossRect{ m_coordinateX - cameraX,bossY,bossW * scale,bossH * scale };
 
 	if (bossRect.x + bossRect.w <= outputW) {
 		drawHealthBar(renderer);

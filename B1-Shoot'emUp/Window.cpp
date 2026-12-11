@@ -119,11 +119,15 @@ Window::Window()
 		return;
 	}
 
+	m_player = player;
+
 	shmup::game::Boss* boss = new shmup::game::Boss("The Heart",1220,0.0f);
 
 	if (!boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer)) {
 		delete boss;
+	
 		delete player;
+
 		return;
 	}
 
@@ -240,15 +244,37 @@ void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 
 void Window::update(float seconds)
 {
-	if (m_offset < m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-		m_offset = m_offset + 20.0f * seconds;
-	}
 
-	SDL_GetRenderOutputSize(m_renderer, &outputW, &outputH);
+	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
+
+	m_offset = m_offset + 20.0f * seconds;
+
+	if (m_offset > offsetMax) m_offset = offsetMax;
+	
+
+	
+
+	SDL_GetRenderOutputSize(m_renderer, &m_outputW, &m_outputH);
 
 	for (shmup::game::Entity* entity : m_entities) {
-		entity->setScreenSize(static_cast<float>(outputW), static_cast<float>(outputH));
+		entity->setScreenSize(static_cast<float>(m_outputW), static_cast<float>(m_outputH));
 		entity->update(seconds);
+
+	}
+
+	if (m_player->consumeShot()) {
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 10);
+
+		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f );
+
+		m_entities.push_back(projectile);
+	}
+
+	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {
+		if (!m_entities[i]->isAlive()) {
+			delete m_entities[i];
+			m_entities.erase(m_entities.begin() + i);
+		}
 	}
 }
 
