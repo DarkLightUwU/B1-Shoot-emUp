@@ -298,6 +298,22 @@ Boss::~Boss()
 void Boss::update(float seconds)
 {
 	m_animation->update(seconds);
+
+	SDL_Texture* frame;
+	float bossW;
+	float bossH;
+
+	frame = m_animation->getCurrentFrame();
+
+	if (frame == nullptr) return;
+
+	SDL_GetTextureSize(frame, &bossW, &bossH);
+	float scale = computeScale(static_cast<int>(m_screenH), bossH);
+	m_width = bossW * scale;
+	m_height = bossH * scale;
+
+	m_coordinateY = (m_screenH - bossH * scale) / 2;
+
 }
 
 void Boss::draw(SDL_Renderer* renderer, float cameraX) const
