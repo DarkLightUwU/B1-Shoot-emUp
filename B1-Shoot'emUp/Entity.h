@@ -61,6 +61,8 @@ namespace shmup::game {
 		void setScreenSize(float width, float height);
 
 		bool isAlive() const;
+
+		bool overlaps(const Entity&) const;
 		
 	};
 

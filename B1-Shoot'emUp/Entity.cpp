@@ -23,30 +23,35 @@ void Entity::setTexture(SDL_Texture* texture)
 
 }
 
-void shmup::game::Entity::setPosition(float positionX, float positionY)
+void Entity::setPosition(float positionX, float positionY)
 {
 	m_coordinateX = positionX;
 	m_coordinateY = positionY;
 }
 
-void shmup::game::Entity::drawOverlay(SDL_Renderer* renderer, float cameraX) const
+void Entity::drawOverlay(SDL_Renderer* renderer, float cameraX) const
 {
 }
 
-float shmup::game::Entity::computeScale(int windowHeight, float textureHeight) const
+float Entity::computeScale(int windowHeight, float textureHeight) const
 {
 	return windowHeight * m_heightFraction / textureHeight;
 }
 
-void shmup::game::Entity::setScreenSize(float width, float height)
+void Entity::setScreenSize(float width, float height)
 {
 	m_screenH = height;
 	m_screenW = width;
 }
 
-bool shmup::game::Entity::isAlive() const
+bool Entity::isAlive() const
 {
 	return m_isAlive;
+}
+
+bool Entity::overlaps(const Entity& other) const
+{
+	return other.isAlive() && m_coordinateX + m_width >= other.m_coordinateX && m_coordinateX <= other.m_coordinateX + other.m_width && m_coordinateY + m_height >= other.m_coordinateY && m_coordinateY <= other.m_coordinateY + other.m_height;	
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -197,11 +202,6 @@ void Player::update(float seconds)
 		m_coordinateY = m_screenH - displayH;
 	}
 	
-
-
-
-
-
 }
 
 void Player::draw(SDL_Renderer* renderer, float cameraX) const
