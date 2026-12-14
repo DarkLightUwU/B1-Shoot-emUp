@@ -152,6 +152,7 @@ xcopy /y /d "$(ProjectDir)external\SDL3_image-3.4.10\lib\x64\SDL3_image.dll" </C
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="App.cpp" />
     <ClCompile Include="Entity.cpp" />
+    <ClCompile Include="HUD.cpp" />
     <ClCompile Include="Level.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="SdlContext.cpp" />
@@ -161,6 +162,7 @@ xcopy /y /d "$(ProjectDir)external\SDL3_image-3.4.10\lib\x64\SDL3_image.dll" </C
     <ClInclude Include="Animation.h" />
     <ClInclude Include="App.h" />
     <ClInclude Include="Entity.h" />
+    <ClInclude Include="HUD.h" />
     <ClInclude Include="Level.h" />
     <ClInclude Include="SdlContext.h" />
     <ClInclude Include="Window.h" />

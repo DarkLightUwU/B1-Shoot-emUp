@@ -9,6 +9,7 @@ namespace shmup::game {
 	class Entity;
 	class Player;
 	class Boss;
+	class HUD;
 }
 struct SDL_Window;
 
@@ -48,6 +49,8 @@ namespace shmup::core {
 
 		shmup::game::Player* m_player = nullptr;
 		shmup::game::Boss* m_boss = nullptr;
+
+		shmup::game::HUD* m_hud = nullptr;
 
 	public:
 

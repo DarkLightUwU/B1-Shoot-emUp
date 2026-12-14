@@ -2,6 +2,7 @@
 #include "Window.h"
 #include "Level.h"
 #include "Entity.h"
+#include "HUD.h"
 // LIBRARY
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -95,6 +96,10 @@ Window::Window()
 		std::cout << SDL_GetError();
 	}
 
+	shmup::game::HUD* hud = new shmup::game::HUD();
+
+	m_hud = hud;
+
 	Level level;
 
 	if (!level.open("assets/level1.txt")) {
@@ -161,7 +166,8 @@ Window::~Window()
 	SAFE_DELETE(m_renderer, SDL_DestroyRenderer);
 	SAFE_DELETE(m_window, SDL_DestroyWindow);
 	SAFE_DELETE(m_font, TTF_CloseFont);
-
+	delete m_hud;
+	m_hud = nullptr;
 
 }
 
@@ -194,6 +200,8 @@ void Window::draw(std::string text) const
 	}
 
 	displayBackground(m_walls);
+
+	m_hud->draw(m_renderer, m_font);
 
 	for (shmup::game::Entity* entity : m_entities) {
 		entity->drawOverlay(m_renderer, m_offset);
@@ -281,9 +289,11 @@ void Window::update(float seconds)
 					if (shot->overlaps(*enemy, m_offset)) {
 						enemy->takeDamage(shot->getDamage());
 						shot->kill();
+						
 
 						if (enemy->getHealthPoint() == 0) {
 							enemy->kill();
+							m_hud->addScore();
 						}
 						break;
 					}
