@@ -8,6 +8,7 @@ namespace shmup::game {
 	class Animation;
 	class Entity;
 	class Player;
+	class Boss;
 }
 struct SDL_Window;
 
@@ -46,6 +47,7 @@ namespace shmup::core {
 		float sectionWidth() const;
 
 		shmup::game::Player* m_player = nullptr;
+		shmup::game::Boss* m_boss = nullptr;
 
 	public:
 

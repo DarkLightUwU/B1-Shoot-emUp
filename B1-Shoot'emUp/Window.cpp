@@ -133,6 +133,8 @@ Window::Window()
 
 	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
 
+	m_boss = boss;
+
 	m_entities.push_back(player);
 
 	m_entities.push_back(boss);
@@ -247,7 +249,7 @@ void Window::update(float seconds)
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 
-	m_offset = m_offset + 20.0f * seconds;
+	m_offset = m_offset + 200000.0f * seconds;
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
 	
@@ -268,6 +270,28 @@ void Window::update(float seconds)
 		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f );
 
 		m_entities.push_back(projectile);
+	}
+	
+	for (shmup::game::Entity* entity : m_entities) {
+		shmup::game::Projectile* shot = dynamic_cast<shmup::game::Projectile*>(entity);
+		if (shot != nullptr && shot->isAlive()) {
+			for (shmup::game::Entity* character : m_entities) {
+				shmup::game::Enemy* enemy = dynamic_cast<shmup::game::Enemy*>(character);
+				if (enemy != nullptr) {
+					if (shot->overlaps(*enemy, m_offset)) {
+						enemy->takeDamage(shot->getDamage());
+						shot->kill();
+
+						if (enemy->getHealthPoint() == 0) {
+							enemy->kill();
+						}
+						break;
+					}
+				}
+			}
+
+			
+		}
 	}
 
 	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {

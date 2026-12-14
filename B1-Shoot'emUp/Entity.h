@@ -62,8 +62,9 @@ namespace shmup::game {
 
 		bool isAlive() const;
 
-		bool overlaps(const Entity&) const;
-		
+		bool overlaps(const Entity&, float cameraX = 0.0f) const;
+
+		void kill();
 	};
 
 ////////////////////////////////////////////////////////////////////////////
@@ -82,6 +83,8 @@ namespace shmup::game {
 		void update(float seconds) override;
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
+
+		int getDamage() const;
 
 
 	};
@@ -109,6 +112,8 @@ namespace shmup::game {
 		int getMaxHealthPoint() const;
 
 		int getHealthPoint() const;
+
+		void takeDamage(int damage);
 
 		
 	};

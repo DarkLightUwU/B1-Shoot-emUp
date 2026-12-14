@@ -49,9 +49,14 @@ bool Entity::isAlive() const
 	return m_isAlive;
 }
 
-bool Entity::overlaps(const Entity& other) const
+bool Entity::overlaps(const Entity& other, float cameraX) const
 {
-	return other.isAlive() && m_coordinateX + m_width >= other.m_coordinateX && m_coordinateX <= other.m_coordinateX + other.m_width && m_coordinateY + m_height >= other.m_coordinateY && m_coordinateY <= other.m_coordinateY + other.m_height;	
+	return other.isAlive() && m_coordinateX + m_width >= other.m_coordinateX - cameraX && m_coordinateX <= other.m_coordinateX - cameraX + other.m_width && m_coordinateY + m_height >= other.m_coordinateY && m_coordinateY <= other.m_coordinateY + other.m_height;
+}
+
+void shmup::game::Entity::kill()
+{
+	m_isAlive = false;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -96,6 +101,11 @@ void Projectile::draw(SDL_Renderer* renderer, float cameraX) const
 	SDL_RenderFillRect(renderer, &projectileRect);
 }
 
+int Projectile::getDamage() const
+{
+	return m_damage;
+}
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Character              ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -131,6 +141,13 @@ int shmup::game::Character::getMaxHealthPoint() const
 int Character::getHealthPoint() const
 {
 	return m_healthPoint;
+}
+
+void shmup::game::Character::takeDamage(int damage)
+{
+	m_healthPoint -= damage;
+
+	if (m_healthPoint <= 0) m_healthPoint = 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////
