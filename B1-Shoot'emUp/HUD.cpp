@@ -7,14 +7,20 @@ using namespace shmup::game;
 
 void HUD::drawScore(SDL_Renderer* renderer, TTF_Font* font) const
 {
+	int outputW;
+	int outputH;
+
+	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
+
 	SDL_Color White{ 255,255,255,255 };
+	SDL_Color Black{ 0,0,0,255 };
 
 	std::string score = "Score : " + std::to_string(getScore());
 
 	if (font == nullptr) return;
 
 	SDL_Surface* surface = TTF_RenderText_Blended(font, score.c_str(), 0, White);
-
+	 
 	if (surface == nullptr) return;
 
 	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
@@ -28,8 +34,8 @@ void HUD::drawScore(SDL_Renderer* renderer, TTF_Font* font) const
 
 	SDL_GetTextureSize(texture, &scoreRect.w, &scoreRect.h);
 
-	scoreRect.x = 1000;
-	scoreRect.y = 200;
+	scoreRect.x = outputW * 0.82;
+	scoreRect.y = 0;
 
 	SDL_RenderTexture(renderer, texture, nullptr, &scoreRect);
 
