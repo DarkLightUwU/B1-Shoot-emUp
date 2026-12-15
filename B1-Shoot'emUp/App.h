@@ -15,7 +15,7 @@ namespace shmup::core {
 
 		bool isLoaded() const;
 
-		int run(std::string text);
+		int run();
 
 	};
 

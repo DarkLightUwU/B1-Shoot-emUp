@@ -62,7 +62,7 @@ namespace shmup::core {
 
 		void toggleFullScreen();
 
-		void draw(std::string text) const;
+		void draw() const;
 
 		void displayBackground(const std::vector<SDL_Texture*>& texture) const;
 

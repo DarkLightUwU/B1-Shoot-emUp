@@ -184,7 +184,7 @@ void Window::toggleFullScreen()
 	SDL_SetWindowFullscreen(m_window, !isFullScreen);
 }
 
-void Window::draw(std::string text) const
+void Window::draw() const
 {
 	SDL_Color White{ 255,255,255,255 };
 	
@@ -207,22 +207,7 @@ void Window::draw(std::string text) const
 		entity->drawOverlay(m_renderer, m_offset);
 	}
 
-	SDL_Surface* surface = TTF_RenderText_Blended(m_font, text.c_str(), 0, White);
-
-	SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, surface);
-
-	SDL_FRect rect{ 100.0f, 100.0f, 0.0f, 0.0f };
-	SDL_GetTextureSize(texture, &rect.w, &rect.h);
-
-	SDL_RenderTexture(m_renderer, texture, nullptr, &rect);
-
-	SDL_DestroyTexture(texture);
-	SDL_DestroySurface(surface);
-
 	SDL_RenderPresent(m_renderer);
-
-
-
 }
 
 void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const

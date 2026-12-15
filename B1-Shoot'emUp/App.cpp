@@ -11,7 +11,7 @@ bool App::isLoaded() const
 	return m_Window.isLoaded() && m_SdlContext.isLoaded();
 }
 
-int App::run(std::string text)
+int App::run()
 {
 	if (isLoaded() != true) {
 		return 1;
@@ -51,7 +51,7 @@ int App::run(std::string text)
 
 
 		m_Window.update(deltaTime);
-		m_Window.draw(text);
+		m_Window.draw();
 
 	}
 
