@@ -55,12 +55,19 @@ void shmup::game::Entity::kill()
 	m_isAlive = false;
 }
 
+EntityType shmup::game::Entity::getEntityType() const
+{
+	return m_type;
+}
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
 Projectile::Projectile(std::string name, float velocityX, float velocityY, int damage)
 {
+	m_type = EntityType::Projectile;
+
 	m_name = name;
 	m_velocityX = velocityX;
 	m_velocityY = velocityY;
@@ -108,6 +115,8 @@ int Projectile::getDamage() const
 
 Character::Character(std::string name, int hp, float speed)
 {
+
+
 	m_name = name;
 	m_speed = speed;
 	m_maxHealthPoint = hp;
@@ -152,6 +161,8 @@ void shmup::game::Character::takeDamage(int damage)
 
 Player::Player(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
+	m_type = EntityType::Player;
+
 	m_heightFraction = 0.1f;
 	m_coordinateY = 400;
 }
@@ -279,6 +290,7 @@ bool shmup::game::Player::consumeShot()
 
 Enemy::Enemy(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
+	m_type = EntityType::Enemy;
 }
 
 void Enemy::update(float seconds)
@@ -297,6 +309,8 @@ void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
 
 Boss::Boss(std::string name, int hp, float speed) : Enemy(name, hp, speed)
 {
+	m_type = EntityType::Boss;
+
 	m_font = TTF_OpenFont("assets/Orbitron-Bold.ttf", 30);
 
 	m_heightFraction = 0.6f;

@@ -117,7 +117,7 @@ Window::Window()
 
 	loadBackAsset(level.getWallNames(), m_walls);
 
-	shmup::game::Player* player = new shmup::game::Player("Test1",100, 300.0f);
+	shmup::game::Player* player = new shmup::game::Player("Test1", 100, 300.0f);
 
 	if (!player->loadAnimation("assets/Entity/" + level.getPlayerName(), m_renderer)) {
 		delete player;
@@ -126,11 +126,11 @@ Window::Window()
 
 	m_player = player;
 
-	shmup::game::Boss* boss = new shmup::game::Boss("The Heart",1220,0.0f);
+	shmup::game::Boss* boss = new shmup::game::Boss("The Heart", 1220, 0.0f);
 
 	if (!boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer)) {
 		delete boss;
-	
+
 		delete player;
 
 		return;
@@ -187,7 +187,7 @@ void Window::toggleFullScreen()
 void Window::draw() const
 {
 	SDL_Color White{ 255,255,255,255 };
-	
+
 	SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
 
 	SDL_RenderClear(m_renderer);
@@ -195,13 +195,13 @@ void Window::draw() const
 	displayBackground(m_backgrounds);
 
 	for (shmup::game::Entity* entity : m_entities) {
-		entity->draw(m_renderer,m_offset);
+		entity->draw(m_renderer, m_offset);
 
 	}
 
 	displayBackground(m_walls);
 
-	m_hud->draw(m_renderer, m_font,m_boss);
+	m_hud->draw(m_renderer, m_font, m_boss);
 
 
 	SDL_RenderPresent(m_renderer);
@@ -242,9 +242,9 @@ void Window::update(float seconds)
 	m_offset = m_offset + 200000.0f * seconds;
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
-	
 
-	
+
+
 
 	SDL_GetRenderOutputSize(m_renderer, &m_outputW, &m_outputH);
 
@@ -257,21 +257,21 @@ void Window::update(float seconds)
 	if (m_player->consumeShot()) {
 		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 100);
 
-		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f );
+		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f);
 
 		m_entities.push_back(projectile);
 	}
-	
+
 	for (shmup::game::Entity* entity : m_entities) {
-		shmup::game::Projectile* shot = dynamic_cast<shmup::game::Projectile*>(entity);
-		if (shot != nullptr && shot->isAlive()) {
+		if (entity->getEntityType() == shmup::game::EntityType::Projectile && entity->isAlive()) {
+			shmup::game::Projectile* shot = static_cast<shmup::game::Projectile*>(entity);
 			for (shmup::game::Entity* character : m_entities) {
-				shmup::game::Enemy* enemy = dynamic_cast<shmup::game::Enemy*>(character);
-				if (enemy != nullptr) {
+				if (character->getEntityType() == shmup::game::EntityType::Enemy || character->getEntityType() == shmup::game::EntityType::Boss) {
+					shmup::game::Enemy* enemy = static_cast<shmup::game::Enemy*>(character);
 					if (shot->overlaps(*enemy, m_offset)) {
 						enemy->takeDamage(shot->getDamage());
 						shot->kill();
-						
+
 
 						if (enemy->getHealthPoint() == 0) {
 							enemy->kill();
@@ -282,14 +282,13 @@ void Window::update(float seconds)
 				}
 			}
 
-			
+
 		}
 	}
 
 	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {
 		if (!m_entities[i]->isAlive()) {
-			shmup::game::Boss* boss = dynamic_cast<shmup::game::Boss*>(m_entities[i]);
-			if (boss != nullptr) m_boss = nullptr;
+			if (m_entities[i]->getEntityType() == shmup::game::EntityType::Boss) m_boss = nullptr;
 			delete m_entities[i];
 			m_entities.erase(m_entities.begin() + i);
 		}

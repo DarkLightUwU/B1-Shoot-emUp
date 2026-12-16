@@ -16,6 +16,9 @@ namespace shmup::game {
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Entity              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
+
+	enum class EntityType{Projectile,Player,Enemy,Boss,None};
+
 	class Entity {
 		
 	protected:
@@ -39,6 +42,7 @@ namespace shmup::game {
 
 		bool m_isAlive = true;
 
+		EntityType m_type = EntityType::None;
 
 
 	public:
@@ -63,6 +67,8 @@ namespace shmup::game {
 		bool overlaps(const Entity&, float cameraX = 0.0f) const;
 
 		void kill();
+
+		EntityType getEntityType() const;
 	};
 
 ////////////////////////////////////////////////////////////////////////////
