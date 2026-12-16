@@ -154,6 +154,12 @@ namespace shmup::game {
 //////////////////////////////////////////////////////////////////////////
 
 	class Enemy : public Character {
+	protected:
+
+		float m_fireDelay = 0.6f;
+		float m_fireTimer = 0.0f;
+
+		bool m_shotReady = false;
 
 	public:
 
@@ -163,6 +169,7 @@ namespace shmup::game {
 
 		virtual void draw(SDL_Renderer* renderer, float cameraX) const override;
 
+		bool consumeShot();
 	};
 
 ////////////////////////////////////////////////////////////////////////////
@@ -178,5 +185,6 @@ namespace shmup::game {
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
+		
 	};
 }

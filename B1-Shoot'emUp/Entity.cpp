@@ -309,6 +309,14 @@ void Enemy::update(float seconds)
 	float scale = computeScale(static_cast<int>(m_screenH), enemyH);
 	m_width = enemyW * scale;
 	m_height = enemyH * scale;
+
+	if (m_fireTimer <= 0) {
+
+		m_shotReady = true;
+		m_fireTimer = m_fireDelay;
+	}
+
+	m_fireTimer -= seconds;
 }
 
 void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
@@ -334,6 +342,15 @@ void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
 	SDL_FRect enemyRect{ m_coordinateX - cameraX,m_coordinateY,enemyW * scale,enemyH * scale };
 
 	SDL_RenderTexture(renderer, frame, nullptr, &enemyRect);
+}
+
+bool shmup::game::Enemy::consumeShot()
+{
+	if (m_shotReady == true) {
+		m_shotReady = false;
+		return true;
+	}
+	return false;
 }
 
 
