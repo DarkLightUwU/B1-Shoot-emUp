@@ -18,9 +18,12 @@ bool Level::open(const std::string& path)
 	m_wallNames.clear();
 	m_playerName.clear();
 	m_bossName.clear();
+	m_enemyNames.clear();
 
 	std::string background;
 	std::string wall;
+
+	std::string enemy;
 
 	std::string keyword;
 
@@ -37,6 +40,11 @@ bool Level::open(const std::string& path)
 		else if (keyword == "boss") {
 			file >> m_bossName;
 		}
+		else if (keyword == "enemy") {
+			file >> enemy;
+			m_enemyNames.push_back(enemy);
+		}
+
 	}
 	return true;
 }
@@ -60,3 +68,9 @@ const std::string& Level::getBossName() const
 {
 	return m_bossName;
 }
+
+const std::vector<std::string>& Level::getEnemyNames() const
+{
+	return m_enemyNames;
+}
+

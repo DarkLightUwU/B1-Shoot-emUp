@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <random>
 
 
 
@@ -43,7 +44,19 @@ bool shmup::core::Window::loadBackAsset(const std::vector<std::string>& names, s
 	return true;
 }
 
-float shmup::core::Window::sectionWidth() const
+std::string Window::pickEnemyName()
+{
+	if (m_enemyNames.empty()) return "";
+
+	std::uniform_int_distribution<size_t> distrubution(0, m_enemyNames.size() - 1);
+	
+	size_t index = distrubution(m_generator);
+
+	return m_enemyNames[index];
+
+}
+
+float Window::sectionWidth() const
 {
 	int windowH;
 	int windowW;
@@ -65,6 +78,9 @@ float shmup::core::Window::sectionWidth() const
 
 Window::Window()
 {
+	std::random_device device;
+	m_generator.seed(device());
+
 	SDL_Window* Window = SDL_CreateWindow("Core Digger", 1920, 900, SDL_WINDOW_FULLSCREEN);
 
 	if (Window == nullptr) {
@@ -106,7 +122,7 @@ Window::Window()
 		return;
 	}
 
-
+	m_enemyNames = level.getEnemyNames();
 
 	loadBackAsset(level.getBackgroundNames(), m_backgrounds);
 
@@ -126,11 +142,21 @@ Window::Window()
 
 	m_player = player;
 
+	shmup::game::Enemy* enemy = new shmup::game::Enemy("Eater", 33, 0);
+	if (!enemy->loadAnimation("assets/Entity/" + pickEnemyName(), m_renderer)) {
+		delete enemy;
+		delete player;
+
+		return;
+	}
+
+	enemy->setPosition(1400, 900);
+
 	shmup::game::Boss* boss = new shmup::game::Boss("The Heart", 1220, 0.0f);
 
 	if (!boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer)) {
 		delete boss;
-
+		delete enemy;
 		delete player;
 
 		return;
@@ -141,7 +167,7 @@ Window::Window()
 	m_boss = boss;
 
 	m_entities.push_back(player);
-
+	m_entities.push_back(enemy);
 	m_entities.push_back(boss);
 
 
@@ -196,6 +222,15 @@ void Window::draw() const
 
 	m_hud->draw(m_renderer, m_font, m_boss);
 
+	if (getGameState() == GameState::Victory) {
+		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 192);
+		SDL_FRect victoryBackGround{ 0.0f ,0.0f ,static_cast<float>(m_outputW) ,static_cast<float>(m_outputH) };
+		SDL_RenderFillRect(m_renderer, &victoryBackGround);
+		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
+
+	}
+
 
 	SDL_RenderPresent(m_renderer);
 }
@@ -229,10 +264,12 @@ void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 
 void Window::update(float seconds)
 {
+	if (getGameState() != GameState::Playing) return;
+
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 
-	m_offset = m_offset + 200000.0f * seconds;
+	m_offset = m_offset + 20.0f * seconds;
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
 
@@ -248,7 +285,7 @@ void Window::update(float seconds)
 	}
 
 	if (m_player->consumeShot()) {
-		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 100);
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 10000);
 
 		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f);
 
@@ -281,10 +318,18 @@ void Window::update(float seconds)
 
 	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {
 		if (!m_entities[i]->isAlive()) {
-			if (m_entities[i]->getEntityType() == shmup::game::EntityType::Boss) m_boss = nullptr;
+			if (m_entities[i]->getEntityType() == shmup::game::EntityType::Boss) {
+				m_boss = nullptr;
+				m_state = GameState::Victory;
+			}
 			delete m_entities[i];
 			m_entities.erase(m_entities.begin() + i);
 		}
 	}
+}
+
+GameState shmup::core::Window::getGameState() const
+{
+	return m_state;
 }
 

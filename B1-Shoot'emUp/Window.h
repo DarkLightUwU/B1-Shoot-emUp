@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <random>
 
 #define SAFE_DELETE(X, CALLEE) { if(X) { CALLEE(X); X = nullptr; } }
 
@@ -11,6 +12,8 @@ namespace shmup::game {
 	class Boss;
 	class HUD;
 }
+
+
 struct SDL_Window;
 
 struct SDL_Renderer;
@@ -23,8 +26,14 @@ struct SDL_Surface;
 
 namespace shmup::core {
 
+	enum class GameState{Playing,Victory,GameOver};
+
 	class Window
 	{
+		GameState m_state = GameState::Playing;
+
+		std::mt19937 m_generator;
+
 		SDL_Window* m_window = nullptr;
 
 		SDL_Renderer* m_renderer = nullptr;
@@ -43,7 +52,11 @@ namespace shmup::core {
 
 		std::vector<shmup::game::Entity*> m_entities;
 
+		std::vector<std::string> m_enemyNames;
+
 		bool loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets);
+
+		std::string pickEnemyName();
 
 		float sectionWidth() const;
 
@@ -65,6 +78,8 @@ namespace shmup::core {
 		void displayBackground(const std::vector<SDL_Texture*>& texture) const;
 
 		void update(float seconds);
+
+		GameState getGameState() const;
 
 	};
 

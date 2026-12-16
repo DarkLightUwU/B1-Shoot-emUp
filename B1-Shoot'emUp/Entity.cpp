@@ -296,10 +296,44 @@ Enemy::Enemy(std::string name, int hp, float speed) : Character(name, hp, speed)
 void Enemy::update(float seconds)
 {
 	m_animation->update(seconds);
+
+	SDL_Texture* frame;
+	float enemyW;
+	float enemyH;
+
+	frame = m_animation->getCurrentFrame();
+
+	if (frame == nullptr) return;
+
+	SDL_GetTextureSize(frame, &enemyW, &enemyH);
+	float scale = computeScale(static_cast<int>(m_screenH), enemyH);
+	m_width = enemyW * scale;
+	m_height = enemyH * scale;
 }
 
 void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
 {
+	float enemyW;
+	float enemyH;
+
+	SDL_Texture* frame;
+
+	frame = m_animation->getCurrentFrame();
+
+	if (frame == nullptr) return;
+
+	SDL_GetTextureSize(frame, &enemyW, &enemyH);
+
+	int outputW;
+	int outputH;
+
+	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
+
+	float scale = computeScale(outputH, enemyH);
+
+	SDL_FRect enemyRect{ m_coordinateX - cameraX,m_coordinateY,enemyW * scale,enemyH * scale };
+
+	SDL_RenderTexture(renderer, frame, nullptr, &enemyRect);
 }
 
 

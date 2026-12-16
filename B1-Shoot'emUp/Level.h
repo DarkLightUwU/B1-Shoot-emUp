@@ -14,6 +14,9 @@ namespace shmup::core {
 
 		std::string m_bossName;
 
+		std::vector<std::string> m_enemyNames;
+
+
 	public:
 
 		bool open(const std::string& path);
@@ -24,5 +27,7 @@ namespace shmup::core {
 		const std::string& getPlayerName() const;
 
 		const std::string& getBossName() const;
+
+		const std::vector<std::string>& getEnemyNames() const;
 	};
 }
