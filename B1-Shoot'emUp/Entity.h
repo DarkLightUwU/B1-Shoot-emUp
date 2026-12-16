@@ -54,8 +54,6 @@ namespace shmup::game {
 
 		void setPosition(float positionX, float positionY);
 
-		virtual void drawOverlay(SDL_Renderer* renderer, float cameraX) const;
-
 		float computeScale(int windowHeight, float textureHeight) const;
 
 		void setScreenSize(float width, float height);
@@ -181,8 +179,6 @@ namespace shmup::game {
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
 		void drawHealthBar(SDL_Renderer* renderer) const;
-
-		void drawOverlay(SDL_Renderer* renderer, float cameraX) const override;
 
 	};
 }

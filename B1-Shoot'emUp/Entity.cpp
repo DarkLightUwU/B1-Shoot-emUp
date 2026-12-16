@@ -29,10 +29,6 @@ void Entity::setPosition(float positionX, float positionY)
 	m_coordinateY = positionY;
 }
 
-void Entity::drawOverlay(SDL_Renderer* renderer, float cameraX) const
-{
-}
-
 float Entity::computeScale(int windowHeight, float textureHeight) const
 {
 	return windowHeight * m_heightFraction / textureHeight;
@@ -361,101 +357,4 @@ void Boss::draw(SDL_Renderer* renderer, float cameraX) const
 
 }
 
-void shmup::game::Boss::drawHealthBar(SDL_Renderer* renderer) const
-{
 
-
-	int outputW = 0;
-	int outputH = 0;
-
-	float margin = 40.0f;
-
-	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
-
-	float barW = outputW * 0.5f;
-	float barH = 30.0f;
-
-	float border = 4.0f;
-
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-
-	SDL_FRect outlineBossBar{ (outputW - barW) / 2 - border, outputH - margin - barH - border , barW + 2 * border  ,barH + 2 * border };
-
-	SDL_RenderFillRect(renderer, &outlineBossBar);
-
-
-	SDL_SetRenderDrawColor(renderer, 128, 128, 128, 255);
-
-	SDL_FRect bossBar{ (outputW - barW) / 2, outputH - margin - barH , barW  ,barH };
-
-	SDL_RenderFillRect(renderer, &bossBar);
-
-
-
-	SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-
-	float fractionHp = static_cast<float>(getHealthPoint()) / getMaxHealthPoint();
-
-	int hpRemain = static_cast<int>(fractionHp * 100);
-
-	std::string percentHpRemain = std::to_string(hpRemain) + "%";
-
-	SDL_FRect hpBossBar{ (outputW - barW) / 2, outputH - margin - barH ,barW * fractionHp ,barH };
-
-	SDL_RenderFillRect(renderer, &hpBossBar);
-
-
-	SDL_Color White{ 255,255,255,255 };
-
-	if (m_font == nullptr) return;
-
-	SDL_Surface* surface = TTF_RenderText_Blended(m_font, percentHpRemain.c_str(), 0, White);
-
-	if (surface == nullptr) return;
-
-	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
-
-	SDL_FRect percentRect{ 0.0f ,0.0f ,0.0f ,0.0f };
-
-	SDL_GetTextureSize(texture, &percentRect.w, &percentRect.h);
-
-	percentRect.x = bossBar.x + (bossBar.w - percentRect.w) / 2;
-	percentRect.y = bossBar.y + (bossBar.h - percentRect.h) / 2;
-
-	SDL_RenderTexture(renderer, texture, nullptr, &percentRect);
-
-	SDL_DestroyTexture(texture);
-	SDL_DestroySurface(surface);
-
-}
-
-void shmup::game::Boss::drawOverlay(SDL_Renderer* renderer, float cameraX) const
-{
-	float bossW;
-	float bossH;
-
-
-
-	SDL_Texture* frame;
-
-	frame = m_animation->getCurrentFrame();
-
-	if (frame == nullptr) return;
-
-	SDL_GetTextureSize(frame, &bossW, &bossH);
-
-	int outputW;
-	int outputH;
-
-	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
-
-	float scale = computeScale(outputH, bossH);
-
-	float bossY = (outputH - bossH * scale) / 2;
-
-	SDL_FRect bossRect{ m_coordinateX - cameraX,bossY,bossW * scale,bossH * scale };
-
-	if (bossRect.x + bossRect.w <= outputW) {
-		drawHealthBar(renderer);
-	}
-}

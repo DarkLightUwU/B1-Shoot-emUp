@@ -201,11 +201,8 @@ void Window::draw() const
 
 	displayBackground(m_walls);
 
-	m_hud->draw(m_renderer, m_font);
+	m_hud->draw(m_renderer, m_font,m_boss);
 
-	for (shmup::game::Entity* entity : m_entities) {
-		entity->drawOverlay(m_renderer, m_offset);
-	}
 
 	SDL_RenderPresent(m_renderer);
 }
@@ -258,7 +255,7 @@ void Window::update(float seconds)
 	}
 
 	if (m_player->consumeShot()) {
-		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 10000);
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 100);
 
 		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f );
 
@@ -291,6 +288,8 @@ void Window::update(float seconds)
 
 	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {
 		if (!m_entities[i]->isAlive()) {
+			shmup::game::Boss* boss = dynamic_cast<shmup::game::Boss*>(m_entities[i]);
+			if (boss != nullptr) m_boss = nullptr;
 			delete m_entities[i];
 			m_entities.erase(m_entities.begin() + i);
 		}
