@@ -39,9 +39,6 @@ int App::run()
 			}
 
 			if (event.type == SDL_EVENT_KEY_DOWN) {
-				if (event.key.key == SDLK_F11 && !event.key.repeat) {
-					m_Window.toggleFullScreen();
-				}
 
 				if (event.key.key == SDLK_ESCAPE) {
 					inGame = false;

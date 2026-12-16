@@ -311,16 +311,8 @@ Boss::Boss(std::string name, int hp, float speed) : Enemy(name, hp, speed)
 {
 	m_type = EntityType::Boss;
 
-	m_font = TTF_OpenFont("assets/Orbitron-Bold.ttf", 30);
-
 	m_heightFraction = 0.6f;
 }
-
-Boss::~Boss()
-{
-	if (m_font != nullptr) TTF_CloseFont(m_font);
-}
-
 
 void Boss::update(float seconds)
 {

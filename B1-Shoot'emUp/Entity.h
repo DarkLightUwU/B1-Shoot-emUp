@@ -170,21 +170,13 @@ namespace shmup::game {
 //////////////////////////////////////////////////////////////////////////
 	class Boss final : public Enemy {
 
-		TTF_Font* m_font = nullptr;
-
 	public:
 
-		
-
 		Boss(std::string name, int hp, float speed = 0);
-
-		~Boss();
 
 		void update(float seconds) override;
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
-
-		void drawHealthBar(SDL_Renderer* renderer) const;
 
 	};
 }

@@ -177,13 +177,6 @@ bool Window::isLoaded() const
 
 }
 
-void Window::toggleFullScreen()
-{
-	bool isFullScreen = SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN;
-
-	SDL_SetWindowFullscreen(m_window, !isFullScreen);
-}
-
 void Window::draw() const
 {
 	SDL_Color White{ 255,255,255,255 };

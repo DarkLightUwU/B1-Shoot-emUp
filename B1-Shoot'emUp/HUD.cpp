@@ -14,7 +14,6 @@ void HUD::drawScore(SDL_Renderer* renderer, TTF_Font* font) const
 	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
 
 	SDL_Color White{ 255,255,255,255 };
-	SDL_Color Black{ 0,0,0,255 };
 
 	std::string score = "Score : " + std::to_string(getScore());
 

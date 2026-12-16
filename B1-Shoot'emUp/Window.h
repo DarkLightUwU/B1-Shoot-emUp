@@ -60,8 +60,6 @@ namespace shmup::core {
 
 		bool isLoaded() const;
 
-		void toggleFullScreen();
-
 		void draw() const;
 
 		void displayBackground(const std::vector<SDL_Texture*>& texture) const;
