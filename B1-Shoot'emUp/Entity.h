@@ -72,13 +72,23 @@ namespace shmup::game {
 
 		void kill();
 
+		float getCoordinateX() const;
+		float getCoordinateY() const;
+
+		float getHeight() const;
+		float getWidth() const;
+
 		EntityType getEntityType() const;
 	};
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	enum class Team { Player, Enemy, None };
+
 	class Projectile final : public Entity {
+
+		Team m_team = Team::None;
 
 		float m_velocityX = 0.0f;
 		float m_velocityY = 0.0f;
@@ -86,13 +96,15 @@ namespace shmup::game {
 		int m_damage = 0;
 
 	public:
-		Projectile(std::string name, float velocityX, float velocityY, int damage);
+		Projectile(std::string name, float velocityX, float velocityY, int damage, Team team);
 
 		void update(float seconds) override;
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
 		int getDamage() const;
+
+		Team getTeam() const;
 
 
 	};
@@ -101,7 +113,6 @@ namespace shmup::game {
 ////////////             Character              ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 	class Character : public Entity {
-
 	protected:
 
 		int m_maxHealthPoint = 0;
@@ -123,6 +134,8 @@ namespace shmup::game {
 
 		void takeDamage(int damage);
 
+
+
 		
 	};
 
@@ -143,11 +156,7 @@ namespace shmup::game {
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
-		float getCoordinateX() const;
-		float getCoordinateY() const;
 
-		float getHeight() const;
-		float getWidth() const;
 
 		bool consumeShot();
 
@@ -160,7 +169,7 @@ namespace shmup::game {
 	class Enemy : public Character {
 	protected:
 
-		float m_fireDelay = 0.6f;
+		float m_fireDelay = 1.6f;
 		float m_fireTimer = 0.0f;
 
 		bool m_shotReady = false;

@@ -65,13 +65,36 @@ EntityType shmup::game::Entity::getEntityType() const
 	return m_type;
 }
 
+float shmup::game::Entity::getCoordinateX() const
+{
+	return m_coordinateX;
+}
+
+float shmup::game::Entity::getCoordinateY() const
+{
+	return m_coordinateY;
+}
+
+float shmup::game::Entity::getHeight() const
+{
+	return m_height;
+}
+
+float shmup::game::Entity::getWidth() const
+{
+	return m_width;
+}
+
+
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
-Projectile::Projectile(std::string name, float velocityX, float velocityY, int damage)
+Projectile::Projectile(std::string name, float velocityX, float velocityY, int damage, Team team)
 {
 	m_type = EntityType::Projectile;
+	m_team = team;
 
 	m_name = name;
 	m_velocityX = velocityX;
@@ -82,6 +105,8 @@ Projectile::Projectile(std::string name, float velocityX, float velocityY, int d
 	m_width = 35.0f;
 	m_height = 4.0f;
 }
+
+
 
 void Projectile::update(float seconds)
 {
@@ -96,13 +121,23 @@ void Projectile::update(float seconds)
 		m_isAlive = false;
 	}
 
+	if (m_coordinateX + m_width < 0) {
+		m_isAlive = false;
+	}
+
 
 
 }
 
 void Projectile::draw(SDL_Renderer* renderer, float cameraX) const
 {
-	SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
+	if (m_team == Team::Player) {
+		SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
+	}
+	else if (m_team == Team::Enemy) {
+		SDL_SetRenderDrawColor(renderer, 206, 69, 0, 255);
+	}
+	
 
 	SDL_FRect projectileRect{ m_coordinateX, m_coordinateY, m_width, m_height };
 
@@ -112,6 +147,11 @@ void Projectile::draw(SDL_Renderer* renderer, float cameraX) const
 int Projectile::getDamage() const
 {
 	return m_damage;
+}
+
+Team shmup::game::Projectile::getTeam() const
+{
+	return m_team;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -160,6 +200,15 @@ void shmup::game::Character::takeDamage(int damage)
 
 		if (m_healthPoint <= 0) m_healthPoint = 0;
 	}
+}
+
+bool shmup::game::Player::consumeShot()
+{
+	if (m_shotReady == true) {
+		m_shotReady = false;
+		return true;
+	}
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -262,34 +311,6 @@ void Player::draw(SDL_Renderer* renderer, float cameraX) const
 
 }
 
-float shmup::game::Player::getCoordinateX() const
-{
-	return m_coordinateX;
-}
-
-float shmup::game::Player::getCoordinateY() const
-{
-	return m_coordinateY;
-}
-
-float shmup::game::Player::getHeight() const
-{
-	return m_height;
-}
-
-float shmup::game::Player::getWidth() const
-{
-	return m_width;
-}
-
-bool shmup::game::Player::consumeShot()
-{
-	if (m_shotReady == true) {
-		m_shotReady = false;
-		return true;
-	}
-	return false;
-}
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Enemy              ///////////////////////////////

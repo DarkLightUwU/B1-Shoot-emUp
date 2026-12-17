@@ -149,7 +149,7 @@ Window::Window()
 
 	Level level;
 
-	if (!level.open("assets/level2.txt")) {
+	if (!level.open("assets/level1.txt")) {
 		return;
 	}
 
@@ -164,7 +164,7 @@ Window::Window()
 
 	loadBackAsset(level.getWallNames(), m_walls);
 
-	shmup::game::Player* player = new shmup::game::Player("Test1", 100, 300.0f);
+	shmup::game::Player* player = new shmup::game::Player("Player", 100, 300.0f);
 
 	if (!player->loadAnimation("assets/Entity/" + level.getPlayerName(), m_renderer)) {
 		delete player;
@@ -260,10 +260,10 @@ void Window::draw() const
 
 	displayBackground(m_walls);
 	if (m_offset == m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-		m_hud->draw(m_renderer, m_font, m_boss,m_player);
+		m_hud->draw(m_renderer, m_font, m_boss, m_player);
 	}
 	else {
-		m_hud->draw(m_renderer, m_font, nullptr,m_player);
+		m_hud->draw(m_renderer, m_font, nullptr, m_player);
 	}
 
 	if (getGameState() == GameState::Victory) {
@@ -330,14 +330,35 @@ void Window::update(float seconds)
 		entity->update(seconds);
 
 	}
-		
+
 
 	if (m_player->consumeShot()) {
-		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 6);
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 6, shmup::game::Team::Player);
 
 		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f);
 
 		m_entities.push_back(projectile);
+	}
+
+	std::vector<shmup::game::Projectile*> enemyShots;
+
+	for (shmup::game::Entity* entity : m_entities) {
+		if (entity->getEntityType() == shmup::game::EntityType::Enemy && entity->isAlive()) {
+			shmup::game::Enemy* enemy = static_cast<shmup::game::Enemy*>(entity);
+
+			float screenX = enemy->getCoordinateX() - m_offset;
+			bool isOnScreen = screenX + enemy->getWidth() > 0 && screenX < m_outputW;
+
+			if (isOnScreen && enemy->consumeShot()) {
+				shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", -300.0f, 0.0f, 12, shmup::game::Team::Enemy);
+				projectile->setPosition(screenX, enemy->getCoordinateY() + enemy->getHeight() * 0.40f);
+				enemyShots.push_back(projectile);
+			}
+		}
+	}
+
+	for (shmup::game::Projectile* shot : enemyShots) {
+		m_entities.push_back(shot);
 	}
 
 	if (m_boss != nullptr) {
@@ -349,24 +370,34 @@ void Window::update(float seconds)
 	for (shmup::game::Entity* entity : m_entities) {
 		if (entity->getEntityType() == shmup::game::EntityType::Projectile && entity->isAlive()) {
 			shmup::game::Projectile* shot = static_cast<shmup::game::Projectile*>(entity);
-			for (shmup::game::Entity* character : m_entities) {
-				if (character->getEntityType() == shmup::game::EntityType::Enemy || character->getEntityType() == shmup::game::EntityType::Boss) {
-					shmup::game::Enemy* enemy = static_cast<shmup::game::Enemy*>(character);
-					if (shot->overlaps(*enemy, m_offset)) {
-						enemy->takeDamage(shot->getDamage());
-						shot->kill();
+			if (shot->getTeam() == shmup::game::Team::Player) {
+				for (shmup::game::Entity* character : m_entities) {
+					if (character->getEntityType() == shmup::game::EntityType::Enemy || character->getEntityType() == shmup::game::EntityType::Boss) {
+						shmup::game::Enemy* enemy = static_cast<shmup::game::Enemy*>(character);
+						if (shot->overlaps(*enemy, m_offset)) {
+							enemy->takeDamage(shot->getDamage());
+							shot->kill();
 
 
-						if (enemy->getHealthPoint() == 0) {
-							enemy->kill();
-							m_hud->addScore();
+							if (enemy->getHealthPoint() == 0) {
+								enemy->kill();
+								m_hud->addScore();
+							}
+							break;
 						}
-						break;
 					}
 				}
 			}
+			else if (shot->getTeam() == shmup::game::Team::Enemy && m_player != nullptr) {
+				if (shot->overlaps(*m_player)) {
+					m_player->takeDamage(shot->getDamage());
+					shot->kill();
 
-
+					if (m_player->getHealthPoint() == 0) {
+						m_state = GameState::GameOver;
+					}
+				}
+			}
 		}
 	}
 
