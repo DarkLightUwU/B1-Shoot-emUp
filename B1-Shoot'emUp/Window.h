@@ -28,11 +28,11 @@ struct SDL_Surface;
 
 namespace shmup::core {
 
-	enum class GameState{Playing,Victory,GameOver,Menu};
+	enum class GameState{Playing,Victory,GameOver,MainMenu,LevelMenu};
 
 	class Window
 	{
-		GameState m_state = GameState::Menu;
+		GameState m_state = GameState::MainMenu;
 
 		std::mt19937 m_generator;
 

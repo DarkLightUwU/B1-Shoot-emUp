@@ -153,7 +153,7 @@ Window::Window()
 		return;
 	}
 
-	enemy->setPosition(1400, 900);
+	enemy->setPosition(1000, 500);
 
 	shmup::game::Boss* boss = new shmup::game::Boss("The Heart", 1220, 0.0f);
 
@@ -212,7 +212,7 @@ bool Window::isLoaded() const
 
 void Window::draw() const
 {
-	if (getGameState() == GameState::Menu) {
+	if (getGameState() == GameState::MainMenu) {
 		SDL_Color White{ 255,255,255,255 };
 		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
 		SDL_RenderClear(m_renderer);
@@ -285,7 +285,7 @@ void Window::update(float seconds)
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 
-	m_offset = m_offset + 20.0f * seconds;
+	m_offset = m_offset + 20000.0f * seconds;
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
 

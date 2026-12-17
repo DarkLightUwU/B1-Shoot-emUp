@@ -5,6 +5,72 @@
 
 using namespace shmup::game;
 
+bool shmup::game::Menu::isInside(SDL_FRect rect, float x,float y) const
+{
+	return x >= rect.x && y >= rect.y && x <= rect.x + rect.w && y <= rect.y + rect.h;
+}
+
+void shmup::game::Menu::drawStartRect(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
+{
+	SDL_FRect startRect(valueStartRect(windowWidth,windowHeight));
+
+	SDL_RenderFillRect(renderer, &startRect);
+
+	SDL_Surface* surfaceStart = TTF_RenderText_Blended(font, "Start", 0, SDL_Color{ 255,255,255,255 });
+
+	if (surfaceStart == nullptr) return;
+
+	SDL_Texture* textureStart = SDL_CreateTextureFromSurface(renderer, surfaceStart);
+
+	if (textureStart == nullptr) {
+		SDL_DestroySurface(surfaceStart);
+		return;
+	}
+
+	float textStartW = 0.0f;
+	float textStartH = 0.0f;
+	SDL_GetTextureSize(textureStart, &textStartW, &textStartH);
+
+	SDL_FRect textStartRect{ startRect.x + (startRect.w - textStartW) / 2.0f, startRect.y + (startRect.h - textStartH) / 2.0f, textStartW, textStartH };
+
+	SDL_RenderTexture(renderer, textureStart, nullptr, &textStartRect);
+
+	SDL_DestroyTexture(textureStart);
+	SDL_DestroySurface(surfaceStart);
+}
+
+void shmup::game::Menu::drawExitRect(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
+{
+	SDL_FRect exitRect(valueExitRect(windowWidth,windowHeight));
+
+	SDL_RenderFillRect(renderer, &exitRect);
+
+	SDL_Surface* surfaceExit = TTF_RenderText_Blended(font, "Exit", 0, SDL_Color{ 255,255,255,255 });
+
+	if (surfaceExit == nullptr) return;
+
+	SDL_Texture* textureExit = SDL_CreateTextureFromSurface(renderer, surfaceExit);
+
+	if (textureExit == nullptr) {
+		SDL_DestroySurface(surfaceExit);
+		return;
+	}
+
+	float textExitW = 0.0f;
+	float textExitH = 0.0f;
+
+	SDL_GetTextureSize(textureExit, &textExitW, &textExitH);
+
+	SDL_FRect textExitRect{ exitRect.x + (exitRect.w - textExitW) / 2.0f, exitRect.y + (exitRect.h - textExitH) / 2.0f, textExitW, textExitH };
+
+	SDL_RenderTexture(renderer, textureExit, nullptr, &textExitRect);
+
+	SDL_DestroySurface(surfaceExit);
+	SDL_DestroyTexture(textureExit);
+}
+
+
+
 Menu::Menu(SDL_Renderer* renderer)
 {
 
@@ -40,6 +106,18 @@ Menu::~Menu()
 	}
 }
 
+SDL_FRect Menu::valueStartRect(float windowWidth, float windowHeight) const
+{
+	
+	return { windowWidth * 0.4f, windowHeight * 0.55f, windowWidth * 0.2f, windowHeight * 0.1f };
+	
+}
+
+SDL_FRect shmup::game::Menu::valueExitRect(float windowWidth, float windowHeight) const
+{
+	return { windowWidth * 0.4f ,windowHeight * 0.7f ,windowWidth * 0.2f ,windowHeight * 0.1f };
+}
+
 void Menu::draw(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
 {
 	
@@ -60,63 +138,20 @@ void Menu::draw(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float
 	SDL_RenderTexture(renderer, m_texture, nullptr, &rect);
 
 	SDL_SetRenderDrawColor(renderer, 72, 72, 72, 255);
+	
+	drawStartRect(renderer, font, windowWidth, windowHeight);
+	drawExitRect(renderer, font, windowWidth, windowHeight);
+}
 
-	SDL_FRect startRect{ windowWidth * 0.4f ,windowHeight * 0.55f ,windowWidth * 0.2f ,windowHeight * 0.1f };
-
-	SDL_RenderFillRect(renderer, &startRect);
-
-	SDL_Surface* surfaceStart = TTF_RenderText_Blended(font, "Start", 0, SDL_Color{ 255,255,255,255 });
-
-	if (surfaceStart == nullptr) return;
-
-	SDL_Texture* textureStart = SDL_CreateTextureFromSurface(renderer, surfaceStart);
-
-	if (textureStart == nullptr) {
-		SDL_DestroySurface(surfaceStart);
-		return;
+MenuState shmup::game::Menu::getButtonAt(float x, float y, float windowWidth, float windowHeight) const
+{
+	if (isInside(valueStartRect(windowWidth, windowHeight), x, y) == true) {
+		return MenuState::Play;
 	}
 
-	float textStartW = 0.0f;
-	float textStartH = 0.0f;
-	SDL_GetTextureSize(textureStart, &textStartW, &textStartH);
-
-	SDL_FRect textStartRect{ startRect.x + (startRect.w - textStartW) / 2.0f, startRect.y + (startRect.h - textStartH) / 2.0f, textStartW, textStartH};
-
-	SDL_RenderTexture(renderer, textureStart, nullptr, &textStartRect);
-
-	SDL_FRect exitRect{ windowWidth * 0.4f ,windowHeight * 0.7f ,windowWidth * 0.2f ,windowHeight * 0.1f };
-
-	SDL_RenderFillRect(renderer, &exitRect);
-
-	SDL_Surface* surfaceExit = TTF_RenderText_Blended(font, "Exit", 0, SDL_Color{ 255,255,255,255 });
-
-	if(surfaceExit == nullptr) {
-		SDL_DestroyTexture(textureStart);
-		SDL_DestroySurface(surfaceStart);
-		return;
+	if (isInside(valueExitRect(windowWidth, windowHeight), x, y) == true) {
+		return MenuState::Exit;
 	}
 
-	SDL_Texture* textureExit = SDL_CreateTextureFromSurface(renderer, surfaceExit);
-
-	if (textureExit == nullptr) {
-		SDL_DestroyTexture(textureStart);
-		SDL_DestroySurface(surfaceStart);
-		SDL_DestroySurface(surfaceExit);
-		return;
-	}
-
-	float textExitW = 0.0f;
-	float textExitH = 0.0f;
-
-	SDL_GetTextureSize(textureExit, &textExitW, &textExitH);
-
-	SDL_FRect textExitRect{ exitRect.x + (exitRect.w - textExitW) / 2.0f, exitRect.y + (exitRect.h - textExitH) / 2.0f, textExitW, textExitH };
-
-	SDL_RenderTexture(renderer, textureExit, nullptr, &textExitRect);
-
-	SDL_DestroySurface(surfaceStart);
-	SDL_DestroySurface(surfaceExit);
-	SDL_DestroyTexture(textureStart);
-	SDL_DestroyTexture(textureExit);
-
+	return MenuState::None;
 }
