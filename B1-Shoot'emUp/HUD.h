@@ -6,6 +6,7 @@ struct TTF_Font;
 namespace shmup::game {
 
 	class Boss;
+	class Player;
 
 	class HUD
 	{
@@ -15,6 +16,8 @@ namespace shmup::game {
 		void drawScore(SDL_Renderer* renderer, TTF_Font* font) const;
 
 		void drawBossHealthBar(SDL_Renderer* renderer, TTF_Font* font,const Boss* boss) const;
+
+		void drawPlayerHealthBar(SDL_Renderer* renderer, TTF_Font* font, const Player* player) const;
 
 	public:
 
@@ -26,7 +29,7 @@ namespace shmup::game {
 
 		void addScore();
 
-		void draw(SDL_Renderer* renderer, TTF_Font* font,const Boss* boss) const;
+		void draw(SDL_Renderer* renderer, TTF_Font* font,const Boss* boss, const Player* player) const;
 
 		
 

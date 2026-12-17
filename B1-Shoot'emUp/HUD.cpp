@@ -63,9 +63,10 @@ void HUD::addScore()
 	m_score += 3600;
 }
 
-void HUD::draw(SDL_Renderer* renderer, TTF_Font* font,const Boss* boss) const
+void HUD::draw(SDL_Renderer* renderer, TTF_Font* font,const Boss* boss, const Player* player) const
 {
 	drawScore(renderer, font);
+	drawPlayerHealthBar(renderer, font, player);
 	drawBossHealthBar(renderer, font, boss);
 }
 
@@ -137,4 +138,76 @@ void HUD::drawBossHealthBar(SDL_Renderer* renderer, TTF_Font* font, const Boss* 
 	SDL_DestroyTexture(texture);
 	SDL_DestroySurface(surface);
 	
+}
+
+void shmup::game::HUD::drawPlayerHealthBar(SDL_Renderer* renderer, TTF_Font* font, const Player* player) const
+{
+	if (player == nullptr) return;
+	int outputW = 0;
+	int outputH = 0;
+
+	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
+
+	float margin = outputH * 0.02f;
+
+	float barW = outputW * 0.2f;
+	float barH = outputH * 0.025f;
+
+	float border = 3.0f;
+
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+
+	SDL_FRect outlinePlayerBar{ margin - border, margin - border , barW + 2 * border  ,barH + 2 * border };
+
+	SDL_RenderFillRect(renderer, &outlinePlayerBar);
+
+
+	SDL_SetRenderDrawColor(renderer, 128, 128, 128, 255);
+
+	SDL_FRect playerBar{ margin, margin , barW  ,barH };
+
+	SDL_RenderFillRect(renderer, &playerBar);
+
+
+
+	SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+
+	float fractionHp = static_cast<float>(player->getHealthPoint()) / player->getMaxHealthPoint();
+
+	int hpRemain = static_cast<int>(fractionHp * 100);
+
+	std::string percentHpRemain = std::to_string(hpRemain) + "%";
+
+	SDL_FRect hpPlayerBar{ margin, margin ,barW * fractionHp ,barH };
+
+	SDL_RenderFillRect(renderer, &hpPlayerBar);
+
+
+	SDL_Color White{ 255,255,255,255 };
+
+	if (font == nullptr) return;
+
+	SDL_Surface* surface = TTF_RenderText_Blended(font, percentHpRemain.c_str(), 0, White);
+
+	if (surface == nullptr) return;
+
+	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+
+	if (texture == nullptr) return;
+
+	SDL_FRect percentRect{ 0.0f ,0.0f ,0.0f ,0.0f };
+
+	SDL_GetTextureSize(texture, &percentRect.w, &percentRect.h);
+
+	percentRect.h = barH;
+	percentRect.w = barW * 0.2f;
+
+
+	percentRect.x = playerBar.x + (playerBar.w - percentRect.w) / 2;
+	percentRect.y = playerBar.y + (playerBar.h - percentRect.h) / 2;
+
+	SDL_RenderTexture(renderer, texture, nullptr, &percentRect);
+
+	SDL_DestroyTexture(texture);
+	SDL_DestroySurface(surface);
 }

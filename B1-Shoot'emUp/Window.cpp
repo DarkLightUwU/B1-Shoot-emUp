@@ -260,10 +260,10 @@ void Window::draw() const
 
 	displayBackground(m_walls);
 	if (m_offset == m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-		m_hud->draw(m_renderer, m_font, m_boss);
+		m_hud->draw(m_renderer, m_font, m_boss,m_player);
 	}
 	else {
-		m_hud->draw(m_renderer, m_font, nullptr);
+		m_hud->draw(m_renderer, m_font, nullptr,m_player);
 	}
 
 	if (getGameState() == GameState::Victory) {
@@ -277,8 +277,8 @@ void Window::draw() const
 	else if (getGameState() == GameState::GameOver) {
 		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 192);
-		SDL_FRect victoryBackGround{ 0.0f ,0.0f ,static_cast<float>(m_outputW) ,static_cast<float>(m_outputH) };
-		SDL_RenderFillRect(m_renderer, &victoryBackGround);
+		SDL_FRect gameOverBackGround{ 0.0f ,0.0f ,static_cast<float>(m_outputW) ,static_cast<float>(m_outputH) };
+		SDL_RenderFillRect(m_renderer, &gameOverBackGround);
 		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
 	}
 
@@ -333,7 +333,7 @@ void Window::update(float seconds)
 		
 
 	if (m_player->consumeShot()) {
-		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 10000);
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 6);
 
 		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f);
 
