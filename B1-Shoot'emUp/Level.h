@@ -9,6 +9,7 @@ namespace shmup::core {
 
 		std::vector<std::string> m_backgroundNames;
 		std::vector<std::string> m_wallNames;
+		std::vector<int> m_enemyPerWave;
 
 		std::string m_playerName;
 
@@ -23,11 +24,13 @@ namespace shmup::core {
 
 		const std::vector<std::string>& getBackgroundNames() const;
 		const std::vector<std::string>& getWallNames() const;
-
+			
 		const std::string& getPlayerName() const;
 
 		const std::string& getBossName() const;
 
 		const std::vector<std::string>& getEnemyNames() const;
+
+		const std::vector<int>& getEnemyPerWave() const;
 	};
 }

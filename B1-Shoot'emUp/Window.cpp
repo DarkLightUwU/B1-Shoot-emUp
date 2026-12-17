@@ -285,7 +285,7 @@ void Window::update(float seconds)
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 
-	m_offset = m_offset + 20000.0f * seconds;
+	m_offset = m_offset + 0.0f * seconds;
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
 
