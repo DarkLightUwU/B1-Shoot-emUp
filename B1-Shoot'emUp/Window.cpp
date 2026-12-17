@@ -3,6 +3,7 @@
 #include "Level.h"
 #include "Entity.h"
 #include "HUD.h"
+#include "Menu.h"
 // LIBRARY
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -112,6 +113,8 @@ Window::Window()
 		std::cout << SDL_GetError();
 	}
 
+	m_menu = new shmup::game::Menu(m_renderer);
+
 	shmup::game::HUD* hud = new shmup::game::HUD();
 
 	m_hud = hud;
@@ -177,6 +180,10 @@ Window::Window()
 
 Window::~Window()
 {
+	if (m_menu != nullptr) {
+		delete m_menu;
+		m_menu = nullptr;
+	}
 	SAFE_DELETE(m_logo, SDL_DestroySurface);
 	for (SDL_Texture* background : m_backgrounds) {
 		SAFE_DELETE(background, SDL_DestroyTexture)
@@ -205,6 +212,15 @@ bool Window::isLoaded() const
 
 void Window::draw() const
 {
+	if (getGameState() == GameState::Menu) {
+		SDL_Color White{ 255,255,255,255 };
+		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
+		SDL_RenderClear(m_renderer);
+		m_menu->draw(m_renderer, m_font, static_cast<float>(m_outputW), static_cast<float>(m_outputH));
+		SDL_RenderPresent(m_renderer);
+		return;
+	}
+
 	SDL_Color White{ 255,255,255,255 };
 
 	SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
@@ -264,7 +280,7 @@ void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 
 void Window::update(float seconds)
 {
-	if (getGameState() != GameState::Playing) return;
+	
 
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
@@ -277,6 +293,8 @@ void Window::update(float seconds)
 
 
 	SDL_GetRenderOutputSize(m_renderer, &m_outputW, &m_outputH);
+
+	if (getGameState() != GameState::Playing) return;
 
 	for (shmup::game::Entity* entity : m_entities) {
 		entity->setScreenSize(static_cast<float>(m_outputW), static_cast<float>(m_outputH));

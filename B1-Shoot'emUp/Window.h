@@ -11,6 +11,8 @@ namespace shmup::game {
 	class Player;
 	class Boss;
 	class HUD;
+
+	class Menu;
 }
 
 
@@ -26,11 +28,11 @@ struct SDL_Surface;
 
 namespace shmup::core {
 
-	enum class GameState{Playing,Victory,GameOver};
+	enum class GameState{Playing,Victory,GameOver,Menu};
 
 	class Window
 	{
-		GameState m_state = GameState::Playing;
+		GameState m_state = GameState::Menu;
 
 		std::mt19937 m_generator;
 
@@ -64,6 +66,8 @@ namespace shmup::core {
 		shmup::game::Boss* m_boss = nullptr;
 
 		shmup::game::HUD* m_hud = nullptr;
+
+		shmup::game::Menu* m_menu = nullptr;
 
 	public:
 
