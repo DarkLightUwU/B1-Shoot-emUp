@@ -50,6 +50,11 @@ bool Entity::overlaps(const Entity& other, float cameraX) const
 	return other.isAlive() && m_coordinateX + m_width >= other.m_coordinateX - cameraX && m_coordinateX <= other.m_coordinateX - cameraX + other.m_width && m_coordinateY + m_height >= other.m_coordinateY && m_coordinateY <= other.m_coordinateY + other.m_height;
 }
 
+bool shmup::game::Entity::isOffScreenLeft(float cameraX) const
+{
+	return m_coordinateX + m_width < cameraX;
+}
+
 void shmup::game::Entity::kill()
 {
 	m_isAlive = false;
@@ -150,9 +155,11 @@ int Character::getHealthPoint() const
 
 void shmup::game::Character::takeDamage(int damage)
 {
-	m_healthPoint -= damage;
+	if (!m_invincible) {
+		m_healthPoint -= damage;
 
-	if (m_healthPoint <= 0) m_healthPoint = 0;
+		if (m_healthPoint <= 0) m_healthPoint = 0;
+	}
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -217,7 +224,7 @@ void Player::update(float seconds)
 	}
 	else if (m_coordinateX > 0.55f * m_screenW - displayW) {
 		m_coordinateX = 0.55f * m_screenW - displayW;
-	} 
+	}
 
 	if (m_coordinateY < 0) {
 		m_coordinateY = 0;
@@ -225,7 +232,7 @@ void Player::update(float seconds)
 	else if (m_coordinateY > m_screenH - displayH) {
 		m_coordinateY = m_screenH - displayH;
 	}
-	
+
 }
 
 void Player::draw(SDL_Renderer* renderer, float cameraX) const
@@ -354,6 +361,7 @@ bool shmup::game::Enemy::consumeShot()
 }
 
 
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////             BOSS              ////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
@@ -412,6 +420,11 @@ void Boss::draw(SDL_Renderer* renderer, float cameraX) const
 
 	SDL_RenderTexture(renderer, frame, nullptr, &bossRect);
 
+}
+
+void shmup::game::Boss::setInvincible(bool value)
+{
+	m_invincible = value;
 }
 
 

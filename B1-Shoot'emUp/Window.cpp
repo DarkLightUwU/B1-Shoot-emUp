@@ -50,7 +50,7 @@ std::string Window::pickEnemyName()
 	if (m_enemyNames.empty()) return "";
 
 	std::uniform_int_distribution<size_t> distrubution(0, m_enemyNames.size() - 1);
-	
+
 	size_t index = distrubution(m_generator);
 
 	return m_enemyNames[index];
@@ -149,7 +149,7 @@ Window::Window()
 
 	Level level;
 
-	if (!level.open("assets/level1.txt")) {
+	if (!level.open("assets/level2.txt")) {
 		return;
 	}
 
@@ -173,7 +173,7 @@ Window::Window()
 
 	m_player = player;
 
-	
+
 
 	shmup::game::Boss* boss = new shmup::game::Boss("The Heart", 1220, 0.0f);
 
@@ -185,7 +185,7 @@ Window::Window()
 	}
 
 	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
-
+	boss->setInvincible(true);
 	m_boss = boss;
 
 	m_entities.push_back(player);
@@ -197,7 +197,7 @@ Window::Window()
 			if (!spawnEnemy(position.x, position.y)) return;
 		}
 	}
-	
+
 
 }
 
@@ -259,8 +259,12 @@ void Window::draw() const
 	}
 
 	displayBackground(m_walls);
-
-	m_hud->draw(m_renderer, m_font, m_boss);
+	if (m_offset == m_backgrounds.size() * sectionWidth() - sectionWidth()) {
+		m_hud->draw(m_renderer, m_font, m_boss);
+	}
+	else {
+		m_hud->draw(m_renderer, m_font, nullptr);
+	}
 
 	if (getGameState() == GameState::Victory) {
 		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
@@ -269,6 +273,13 @@ void Window::draw() const
 		SDL_RenderFillRect(m_renderer, &victoryBackGround);
 		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
 
+	}
+	else if (getGameState() == GameState::GameOver) {
+		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 192);
+		SDL_FRect victoryBackGround{ 0.0f ,0.0f ,static_cast<float>(m_outputW) ,static_cast<float>(m_outputH) };
+		SDL_RenderFillRect(m_renderer, &victoryBackGround);
+		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
 	}
 
 
@@ -304,8 +315,9 @@ void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 
 void Window::update(float seconds)
 {
-	
+	SDL_GetRenderOutputSize(m_renderer, &m_outputW, &m_outputH);
 
+	if (getGameState() != GameState::Playing) return;
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 
@@ -313,18 +325,12 @@ void Window::update(float seconds)
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
 
-
-
-
-	SDL_GetRenderOutputSize(m_renderer, &m_outputW, &m_outputH);
-
-	if (getGameState() != GameState::Playing) return;
-
 	for (shmup::game::Entity* entity : m_entities) {
 		entity->setScreenSize(static_cast<float>(m_outputW), static_cast<float>(m_outputH));
 		entity->update(seconds);
 
 	}
+		
 
 	if (m_player->consumeShot()) {
 		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 10000);
@@ -332,6 +338,12 @@ void Window::update(float seconds)
 		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f);
 
 		m_entities.push_back(projectile);
+	}
+
+	if (m_boss != nullptr) {
+		if (m_offset == m_backgrounds.size() * sectionWidth() - sectionWidth()) {
+			m_boss->setInvincible(false);
+		}
 	}
 
 	for (shmup::game::Entity* entity : m_entities) {
@@ -357,6 +369,13 @@ void Window::update(float seconds)
 
 		}
 	}
+
+	for (shmup::game::Entity* entity : m_entities) {
+		if (entity->getEntityType() == shmup::game::EntityType::Enemy && entity->isAlive() && entity->isOffScreenLeft(m_offset)) {
+			m_state = GameState::GameOver;
+		}
+	}
+
 
 	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {
 		if (!m_entities[i]->isAlive()) {

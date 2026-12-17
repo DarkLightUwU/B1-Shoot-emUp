@@ -44,6 +44,8 @@ namespace shmup::game {
 
 		EntityType m_type = EntityType::None;
 
+		bool m_invincible = false;
+
 
 	public:
 
@@ -65,6 +67,8 @@ namespace shmup::game {
 		bool isAlive() const;
 
 		bool overlaps(const Entity&, float cameraX = 0.0f) const;
+
+		bool isOffScreenLeft(float cameraX) const;
 
 		void kill();
 
@@ -170,6 +174,8 @@ namespace shmup::game {
 		virtual void draw(SDL_Renderer* renderer, float cameraX) const override;
 
 		bool consumeShot();
+
+		
 	};
 
 ////////////////////////////////////////////////////////////////////////////
@@ -185,6 +191,7 @@ namespace shmup::game {
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
+		void setInvincible(bool value);
 		
 	};
 }
