@@ -17,14 +17,11 @@ namespace shmup::game {
 
 
 struct SDL_Window;
-
 struct SDL_Renderer;
-
 struct TTF_Font;
-
 struct SDL_Texture;
-
 struct SDL_Surface;
+struct SDL_FPoint;
 
 namespace shmup::core {
 
@@ -68,6 +65,10 @@ namespace shmup::core {
 		shmup::game::HUD* m_hud = nullptr;
 
 		shmup::game::Menu* m_menu = nullptr;
+
+		bool spawnEnemy(float x, float y);
+
+		SDL_FPoint genEnemyCoord(int section);
 
 	public:
 

@@ -77,6 +77,34 @@ float Window::sectionWidth() const
 }
 
 
+bool shmup::core::Window::spawnEnemy(float x, float y)
+{
+	shmup::game::Enemy* enemy = new shmup::game::Enemy("Eater", 33, 0);
+
+	if (!enemy->loadAnimation("assets/Entity/" + pickEnemyName(), m_renderer)) {
+		delete enemy;
+		return false;
+	}
+
+	enemy->setPosition(x, y);
+
+	m_entities.push_back(enemy);
+	return true;
+}
+
+SDL_FPoint shmup::core::Window::genEnemyCoord(int section)
+{
+	int windowW = 0;
+	int windowH = 0;
+
+	SDL_GetWindowSize(m_window, &windowW, &windowH);
+
+	std::uniform_real_distribution<float> distributionX(section * sectionWidth() + 0.58f * sectionWidth(), section * sectionWidth() + 0.98f * sectionWidth());
+	std::uniform_real_distribution<float> distributionY(0.17f * windowH, 0.89f * windowH);
+
+	return SDL_FPoint{ distributionX(m_generator), distributionY(m_generator) };
+}
+
 Window::Window()
 {
 	std::random_device device;
@@ -145,21 +173,12 @@ Window::Window()
 
 	m_player = player;
 
-	shmup::game::Enemy* enemy = new shmup::game::Enemy("Eater", 33, 0);
-	if (!enemy->loadAnimation("assets/Entity/" + pickEnemyName(), m_renderer)) {
-		delete enemy;
-		delete player;
-
-		return;
-	}
-
-	enemy->setPosition(1000, 500);
+	
 
 	shmup::game::Boss* boss = new shmup::game::Boss("The Heart", 1220, 0.0f);
 
 	if (!boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer)) {
 		delete boss;
-		delete enemy;
 		delete player;
 
 		return;
@@ -170,10 +189,15 @@ Window::Window()
 	m_boss = boss;
 
 	m_entities.push_back(player);
-	m_entities.push_back(enemy);
 	m_entities.push_back(boss);
 
-
+	for (int i = 0; i < level.getEnemyPerWave().size(); i++) {
+		for (int n = 0; n < level.getEnemyPerWave()[i]; n++) {
+			SDL_FPoint position = genEnemyCoord(i);
+			if (!spawnEnemy(position.x, position.y)) return;
+		}
+	}
+	
 
 }
 
@@ -285,7 +309,7 @@ void Window::update(float seconds)
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 
-	m_offset = m_offset + 0.0f * seconds;
+	m_offset = m_offset + 20.0f * seconds;
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
 
