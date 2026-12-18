@@ -267,20 +267,12 @@ void Window::draw() const
 	}
 
 	if (getGameState() == GameState::Victory) {
-		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
-		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 192);
-		SDL_FRect victoryBackGround{ 0.0f ,0.0f ,static_cast<float>(m_outputW) ,static_cast<float>(m_outputH) };
-		SDL_RenderFillRect(m_renderer, &victoryBackGround);
-		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
-
+		m_menu->drawEndMenu(m_renderer, m_font, static_cast<float>(m_outputW), static_cast<float>(m_outputH), shmup::game::MenuState::Victory);
 	}
 	else if (getGameState() == GameState::GameOver) {
-		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
-		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 192);
-		SDL_FRect gameOverBackGround{ 0.0f ,0.0f ,static_cast<float>(m_outputW) ,static_cast<float>(m_outputH) };
-		SDL_RenderFillRect(m_renderer, &gameOverBackGround);
-		SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_NONE);
+		m_menu->drawEndMenu(m_renderer, m_font, static_cast<float>(m_outputW), static_cast<float>(m_outputH), shmup::game::MenuState::GameOver);
 	}
+	
 
 
 	SDL_RenderPresent(m_renderer);

@@ -74,36 +74,45 @@ void shmup::game::Menu::drawExitRect(SDL_Renderer* renderer, TTF_Font* font, flo
 Menu::Menu(SDL_Renderer* renderer)
 {
 
-	m_background = SDL_LoadPNG("assets/background/menu/menu.png");
-	if (m_background == nullptr) {
-		std::cout << SDL_GetError();
-		return;
-	}
-	m_texture = SDL_CreateTextureFromSurface(renderer, m_background);
+
+	m_texture = loadTexture(renderer, "assets/background/menu/menu.png");
 
 	if (m_texture == nullptr) {
 		std::cout << SDL_GetError();
 		return;
 	}
 
-	if (m_background != nullptr) {
-		SDL_DestroySurface(m_background);
-		m_background = nullptr;
+	m_victoryTexture = loadTexture(renderer, "assets/background/menu/victory.png");
+	if (m_victoryTexture == nullptr) {
+		std::cout << SDL_GetError();
+		return;
 	}
 
+	m_gameOverTexture = loadTexture(renderer, "assets/background/menu/gameover.png");
+	if (m_gameOverTexture == nullptr) {
+		std::cout << SDL_GetError();
+		return;
+	}
 
 }
 
 Menu::~Menu()
 {
-	if (m_background != nullptr) {
-		SDL_DestroySurface(m_background);
-		m_background = nullptr;
-	}
 	if (m_texture != nullptr) {
 		SDL_DestroyTexture(m_texture);
 		m_texture = nullptr;
 	}
+
+	if (m_victoryTexture != nullptr) {
+		SDL_DestroyTexture(m_victoryTexture);
+		m_victoryTexture = nullptr;
+	}
+
+	if (m_gameOverTexture != nullptr) {
+		SDL_DestroyTexture(m_gameOverTexture);
+		m_gameOverTexture = nullptr;
+	}
+
 }
 
 SDL_FRect Menu::valueStartRect(float windowWidth, float windowHeight) const
@@ -154,4 +163,60 @@ MenuState shmup::game::Menu::getButtonAt(float x, float y, float windowWidth, fl
 	}
 
 	return MenuState::None;
+}
+
+SDL_Texture* shmup::game::Menu::loadTexture(SDL_Renderer* renderer, const char* path) const
+{
+	SDL_Surface* surface = SDL_LoadPNG(path);
+
+	if (surface == nullptr) {
+		return nullptr;
+	}
+
+	SDL_Texture* texture(SDL_CreateTextureFromSurface(renderer, surface));
+
+	SDL_DestroySurface(surface);
+
+	if (texture == nullptr) {
+		return nullptr;
+	}
+
+	return texture;
+}
+
+void Menu::drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight, MenuState state) const
+{
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 192);
+	SDL_FRect victoryBackGround{ 0.0f ,0.0f ,static_cast<float>(windowWidth) ,static_cast<float>(windowHeight) };
+	SDL_RenderFillRect(renderer, &victoryBackGround);
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+
+	
+
+	if (state == MenuState::GameOver) {
+		if (m_gameOverTexture != nullptr) {
+			float textureW = 0.0f;
+			float textureH = 0.0f;
+			SDL_GetTextureSize(m_gameOverTexture, &textureW, &textureH);
+			float ratio = (windowHeight * 0.3f) / textureH;
+			float widthDisplay = textureW * ratio;
+			SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,windowHeight * 0.05f ,widthDisplay ,textureH * ratio };
+			SDL_RenderTexture(renderer, m_gameOverTexture, nullptr, &rect);
+		}
+	}
+	else if (state == MenuState::Victory) {
+		if (m_victoryTexture != nullptr) {
+			float textureW = 0.0f;
+			float textureH = 0.0f;
+			SDL_GetTextureSize(m_victoryTexture, &textureW, &textureH);
+			float ratio = (windowHeight * 0.3f) / textureH;
+			float widthDisplay = textureW * ratio;
+			SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,windowHeight * 0.05f ,widthDisplay ,textureH * ratio };
+			SDL_RenderTexture(renderer, m_victoryTexture, nullptr, &rect);
+		}
+	}
+
+	SDL_SetRenderDrawColor(renderer, 72, 72, 72, 255);
+	drawExitRect(renderer, font, windowWidth, windowHeight);
 }

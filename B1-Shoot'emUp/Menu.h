@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 struct SDL_Renderer;
 struct TTF_Font;
@@ -6,14 +7,18 @@ struct SDL_Texture;
 struct SDL_Surface;
 struct SDL_FRect;
 
+
+
 namespace shmup::game {
 
-	enum class MenuState{Play,Exit,None};
+	enum class MenuState{Play,Exit,Victory,GameOver,None};
 
 	class Menu
 	{
-		SDL_Surface* m_background = nullptr;
 		SDL_Texture* m_texture = nullptr;
+
+		SDL_Texture* m_victoryTexture = nullptr;
+		SDL_Texture* m_gameOverTexture = nullptr;
 
 		MenuState m_menuState = MenuState::None;
 
@@ -23,6 +28,7 @@ namespace shmup::game {
 		void drawExitRect(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const;
 
 	public:
+
 		Menu(SDL_Renderer* renderer);
 		~Menu();
 
@@ -32,6 +38,10 @@ namespace shmup::game {
 		void draw(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const;
 
 		MenuState getButtonAt(float x, float y, float windowWidth, float windowHeight) const;
+
+		SDL_Texture* loadTexture(SDL_Renderer* renderer, const char* path) const;
+
+		void drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight, MenuState state) const;
 
 		
 	};
