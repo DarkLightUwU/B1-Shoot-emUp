@@ -147,57 +147,7 @@ Window::Window()
 
 	m_hud = hud;
 
-	Level level;
-
-	if (!level.open("assets/level1.txt")) {
-		return;
-	}
-
-	m_enemyNames = level.getEnemyNames();
-
-	loadBackAsset(level.getBackgroundNames(), m_backgrounds);
-
-	for (SDL_Texture* background : m_backgrounds)
-	{
-		SDL_SetTextureColorMod(background, 72, 72, 72);
-	}
-
-	loadBackAsset(level.getWallNames(), m_walls);
-
-	shmup::game::Player* player = new shmup::game::Player("Player", 100, 300.0f);
-
-	if (!player->loadAnimation("assets/Entity/" + level.getPlayerName(), m_renderer)) {
-		delete player;
-		return;
-	}
-
-	m_player = player;
-
-
-
-	shmup::game::Boss* boss = new shmup::game::Boss("The Heart", 1220, 0.0f);
-
-	if (!boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer)) {
-		delete boss;
-		delete player;
-
-		return;
-	}
-
-	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
-	boss->setInvincible(true);
-	m_boss = boss;
-
-	m_entities.push_back(player);
-	m_entities.push_back(boss);
-
-	for (int i = 0; i < level.getEnemyPerWave().size(); i++) {
-		for (int n = 0; n < level.getEnemyPerWave()[i]; n++) {
-			SDL_FPoint position = genEnemyCoord(i);
-			if (!spawnEnemy(position.x, position.y)) return;
-		}
-	}
-
+	loadLevel("assets/level1.txt");
 
 }
 
@@ -421,12 +371,15 @@ void shmup::core::Window::handleClick(float x, float y)
 {
 	if (getGameState() == GameState::Playing) return;
 
+	if (SDL_GetTicks() - m_lastClickTime < 200) return;
+
 	shmup::game::MenuState buttonClicked = shmup::game::MenuState::None;
 
 	buttonClicked = m_menu->getButtonAt(x, y, static_cast<float>(m_outputW), static_cast<float>(m_outputH)); 
 	
 	if (m_state == GameState::MainMenu) {
 		if (buttonClicked == shmup::game::MenuState::Play) {
+			m_lastClickTime = SDL_GetTicks();
 			m_state = GameState::Playing;
 		}
 
@@ -438,6 +391,9 @@ void shmup::core::Window::handleClick(float x, float y)
 
 	} else if (m_state == GameState::Victory || m_state == GameState::GameOver) {
 		if (buttonClicked == shmup::game::MenuState::Play) {
+			m_lastClickTime = SDL_GetTicks();
+			unloadLevel();
+			loadLevel("assets/level1.txt");
 			m_state = GameState::MainMenu;
 		}
 
@@ -447,10 +403,82 @@ void shmup::core::Window::handleClick(float x, float y)
 			SDL_PushEvent(&quitEvent);
 		}
 	}
-	
-		
 
+}
 
+void Window::unloadLevel()
+{
+	for (shmup::game::Entity* entity : m_entities) {
+		delete entity;
+	}
+	m_entities.clear();
+	m_player = nullptr;
+	m_boss = nullptr;
 
+	for (SDL_Texture* background : m_backgrounds) {
+		SDL_DestroyTexture(background);
+	}
+	m_backgrounds.clear();
+
+	for (SDL_Texture* wall : m_walls) {
+		SDL_DestroyTexture(wall);
+	}
+	m_walls.clear();
+
+	m_enemyNames.clear();
+	m_offset = 0.0f;
+
+	delete m_hud;
+	m_hud = new shmup::game::HUD();
+}
+
+bool Window::loadLevel(const std::string& path)
+{
+	Level level;
+
+	if (!level.open(path)) {
+		return false;
+	}
+
+	m_enemyNames = level.getEnemyNames();
+
+	loadBackAsset(level.getBackgroundNames(), m_backgrounds);
+
+	for (SDL_Texture* background : m_backgrounds) {
+		SDL_SetTextureColorMod(background, 72, 72, 72);
+	}
+
+	loadBackAsset(level.getWallNames(), m_walls);
+
+	shmup::game::Player* player = new shmup::game::Player("Player", 100, 300.0f);
+
+	if (!player->loadAnimation("assets/Entity/" + level.getPlayerName(), m_renderer)) {
+		delete player;
+		return false;
+	}
+
+	m_player = player;
+	m_entities.push_back(player);
+
+	shmup::game::Boss* boss = new shmup::game::Boss("The Heart", 1220, 0.0f);
+
+	if (!boss->loadAnimation("assets/Entity/" + level.getBossName(), m_renderer)) {
+		delete boss;
+		return false;
+	}
+
+	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
+	boss->setInvincible(true);
+	m_boss = boss;
+	m_entities.push_back(boss);
+
+	for (int i = 0; i < level.getEnemyPerWave().size(); i++) {
+		for (int n = 0; n < level.getEnemyPerWave()[i]; n++) {
+			SDL_FPoint position = genEnemyCoord(i);
+			if (!spawnEnemy(position.x, position.y)) return false;
+		}
+	}
+
+	return true;
 }
 

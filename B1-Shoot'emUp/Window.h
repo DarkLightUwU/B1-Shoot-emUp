@@ -2,6 +2,7 @@
 #include <string>
 #include <vector>
 #include <random>
+#include <cstdint>
 
 #define SAFE_DELETE(X, CALLEE) { if(X) { CALLEE(X); X = nullptr; } }
 
@@ -29,7 +30,7 @@ namespace shmup::core {
 
 	class Window
 	{
-		GameState m_state = GameState::GameOver;
+		GameState m_state = GameState::MainMenu;
 
 		std::mt19937 m_generator;
 
@@ -66,6 +67,8 @@ namespace shmup::core {
 
 		shmup::game::Menu* m_menu = nullptr;
 
+		std::uint64_t m_lastClickTime = 0;
+
 		bool spawnEnemy(float x, float y);
 
 		SDL_FPoint genEnemyCoord(int section);
@@ -87,6 +90,10 @@ namespace shmup::core {
 		GameState getGameState() const;
 
 		void handleClick(float x, float y);
+
+		bool loadLevel(const std::string& path);
+
+		void unloadLevel();
 
 	};
 
