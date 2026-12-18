@@ -275,7 +275,7 @@ void Window::update(float seconds)
 
 
 	if (m_player->consumeShot()) {
-		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 6, shmup::game::Team::Player);
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 13, shmup::game::Team::Player);
 
 		projectile->setPosition(m_player->getCoordinateX() + m_player->getWidth() * 0.75f, m_player->getCoordinateY() + m_player->getHeight() * 0.40f);
 

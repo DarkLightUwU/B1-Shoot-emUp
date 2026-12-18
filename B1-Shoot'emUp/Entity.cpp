@@ -202,6 +202,11 @@ void shmup::game::Character::takeDamage(int damage)
 	}
 }
 
+void shmup::game::Character::setInvincible(bool value)
+{
+	m_invincible = value;
+}
+
 bool shmup::game::Player::consumeShot()
 {
 	if (m_shotReady == true) {
@@ -443,9 +448,6 @@ void Boss::draw(SDL_Renderer* renderer, float cameraX) const
 
 }
 
-void shmup::game::Boss::setInvincible(bool value)
-{
-	m_invincible = value;
-}
+
 
 

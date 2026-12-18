@@ -134,7 +134,7 @@ namespace shmup::game {
 
 		void takeDamage(int damage);
 
-
+		void setInvincible(bool value);
 
 		
 	};
@@ -200,7 +200,6 @@ namespace shmup::game {
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
-		void setInvincible(bool value);
 		
 	};
 }
