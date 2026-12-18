@@ -419,20 +419,35 @@ GameState shmup::core::Window::getGameState() const
 
 void shmup::core::Window::handleClick(float x, float y)
 {
-	if (getGameState() != GameState::MainMenu) return;
+	if (getGameState() == GameState::Playing) return;
 
 	shmup::game::MenuState buttonClicked = shmup::game::MenuState::None;
 
 	buttonClicked = m_menu->getButtonAt(x, y, static_cast<float>(m_outputW), static_cast<float>(m_outputH)); 
 	
-	if (buttonClicked == shmup::game::MenuState::Play) {
-		m_state = GameState::Playing;
+	if (m_state == GameState::MainMenu) {
+		if (buttonClicked == shmup::game::MenuState::Play) {
+			m_state = GameState::Playing;
+		}
+
+		else if (buttonClicked == shmup::game::MenuState::Exit) {
+			SDL_Event quitEvent;
+			quitEvent.type = SDL_EVENT_QUIT;
+			SDL_PushEvent(&quitEvent);
+		}
+
+	} else if (m_state == GameState::Victory || m_state == GameState::GameOver) {
+		if (buttonClicked == shmup::game::MenuState::Play) {
+			m_state = GameState::MainMenu;
+		}
+
+		else if (buttonClicked == shmup::game::MenuState::Exit) {
+			SDL_Event quitEvent;
+			quitEvent.type = SDL_EVENT_QUIT;
+			SDL_PushEvent(&quitEvent);
+		}
 	}
-	else if (buttonClicked == shmup::game::MenuState::Exit) {
-		SDL_Event quitEvent;
-		quitEvent.type = SDL_EVENT_QUIT;
-		SDL_PushEvent(&quitEvent);
-	}
+	
 		
 
 

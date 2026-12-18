@@ -29,7 +29,7 @@ namespace shmup::core {
 
 	class Window
 	{
-		GameState m_state = GameState::Victory;
+		GameState m_state = GameState::GameOver;
 
 		std::mt19937 m_generator;
 

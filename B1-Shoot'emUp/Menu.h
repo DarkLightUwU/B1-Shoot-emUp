@@ -16,7 +16,7 @@ namespace shmup::game {
 	class Menu
 	{
 		SDL_Texture* m_texture = nullptr;
-
+		SDL_Texture* m_buttonTexture = nullptr;
 		SDL_Texture* m_victoryTexture = nullptr;
 		SDL_Texture* m_gameOverTexture = nullptr;
 

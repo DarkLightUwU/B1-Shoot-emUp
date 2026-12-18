@@ -14,7 +14,7 @@ void shmup::game::Menu::drawStartRect(SDL_Renderer* renderer, TTF_Font* font, fl
 {
 	SDL_FRect startRect(valueStartRect(windowWidth,windowHeight));
 
-	SDL_RenderFillRect(renderer, &startRect);
+	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &startRect);
 
 	SDL_Surface* surfaceStart = TTF_RenderText_Blended(font, "Start", 0, SDL_Color{ 255,255,255,255 });
 
@@ -43,7 +43,7 @@ void shmup::game::Menu::drawExitRect(SDL_Renderer* renderer, TTF_Font* font, flo
 {
 	SDL_FRect exitRect(valueExitRect(windowWidth,windowHeight));
 
-	SDL_RenderFillRect(renderer, &exitRect);
+	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &exitRect);
 
 	SDL_Surface* surfaceExit = TTF_RenderText_Blended(font, "Exit", 0, SDL_Color{ 255,255,255,255 });
 
@@ -94,6 +94,12 @@ Menu::Menu(SDL_Renderer* renderer)
 		return;
 	}
 
+	m_buttonTexture = loadTexture(renderer, "assets/background/menu/button.png");
+	if (m_buttonTexture == nullptr) {
+		std::cout << SDL_GetError();
+		return;
+	}
+
 }
 
 Menu::~Menu()
@@ -113,6 +119,10 @@ Menu::~Menu()
 		m_gameOverTexture = nullptr;
 	}
 
+	if (m_buttonTexture != nullptr) {
+		SDL_DestroyTexture(m_buttonTexture);
+		m_buttonTexture = nullptr;
+	}
 }
 
 SDL_FRect Menu::valueStartRect(float windowWidth, float windowHeight) const
@@ -201,7 +211,7 @@ void Menu::drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth
 			SDL_GetTextureSize(m_gameOverTexture, &textureW, &textureH);
 			float ratio = (windowHeight * 0.3f) / textureH;
 			float widthDisplay = textureW * ratio;
-			SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,windowHeight * 0.05f ,widthDisplay ,textureH * ratio };
+			SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,windowHeight * 0.15f ,widthDisplay ,textureH * ratio };
 			SDL_RenderTexture(renderer, m_gameOverTexture, nullptr, &rect);
 		}
 	}
@@ -212,11 +222,39 @@ void Menu::drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth
 			SDL_GetTextureSize(m_victoryTexture, &textureW, &textureH);
 			float ratio = (windowHeight * 0.3f) / textureH;
 			float widthDisplay = textureW * ratio;
-			SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,windowHeight * 0.05f ,widthDisplay ,textureH * ratio };
+			SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,windowHeight * 0.15f ,widthDisplay ,textureH * ratio };
 			SDL_RenderTexture(renderer, m_victoryTexture, nullptr, &rect);
 		}
 	}
 
 	SDL_SetRenderDrawColor(renderer, 72, 72, 72, 255);
+
+	SDL_FRect startRect(valueStartRect(windowWidth, windowHeight));
+
+	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &startRect);
+
+	SDL_Surface* surfaceMainMenu = TTF_RenderText_Blended(font, "Main Menu", 0, SDL_Color{ 255,255,255,255 });
+
+	if (surfaceMainMenu == nullptr) return;
+
+	SDL_Texture* textureStart = SDL_CreateTextureFromSurface(renderer, surfaceMainMenu);
+
+	if (textureStart == nullptr) {
+		SDL_DestroySurface(surfaceMainMenu);
+		return;
+	}
+
+	float textStartW = 0.0f;
+	float textStartH = 0.0f;
+	SDL_GetTextureSize(textureStart, &textStartW, &textStartH);
+
+	SDL_FRect textStartRect{ startRect.x + (startRect.w - textStartW) / 2.0f, startRect.y + (startRect.h - textStartH) / 2.0f, textStartW, textStartH };
+
+	SDL_RenderTexture(renderer, textureStart, nullptr, &textStartRect);
+
+	SDL_DestroyTexture(textureStart);
+	SDL_DestroySurface(surfaceMainMenu);
+
+	
 	drawExitRect(renderer, font, windowWidth, windowHeight);
 }
