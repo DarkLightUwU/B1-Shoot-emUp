@@ -44,6 +44,12 @@ int App::run()
 					inGame = false;
 				}
 			}
+
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+				if (event.button.button == SDL_BUTTON_LEFT) {
+					m_Window.handleClick(event.button.x, event.button.y);
+				}
+			}
 		}
 
 

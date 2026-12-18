@@ -29,7 +29,7 @@ namespace shmup::core {
 
 	class Window
 	{
-		GameState m_state = GameState::Playing;
+		GameState m_state = GameState::MainMenu;
 
 		std::mt19937 m_generator;
 
@@ -85,6 +85,8 @@ namespace shmup::core {
 		void update(float seconds);
 
 		GameState getGameState() const;
+
+		void handleClick(float x, float y);
 
 	};
 
