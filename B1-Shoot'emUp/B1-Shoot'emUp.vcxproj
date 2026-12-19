@@ -74,6 +74,10 @@
     <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(ProjectDir)external\SDL3-3.4.20\include;$(ProjectDir)external\SDL3_ttf-3.2.2\include;$(ProjectDir)external\SDL3_image-3.4.10\include</IncludePath>
     <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(ProjectDir)external\SDL3-3.4.20\lib\x64;$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64;$(ProjectDir)external\SDL3_image-3.4.10\lib\x64</LibraryPath>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>$(VC_IncludePath);$(WindowsSDK_IncludePath);$(ProjectDir)external\SDL3-3.4.20\include;$(ProjectDir)external\SDL3_ttf-3.2.2\include;$(ProjectDir)external\SDL3_image-3.4.10\include</IncludePath>
+    <LibraryPath>$(VC_LibraryPath_x64);$(WindowsSDK_LibraryPath_x64);$(ProjectDir)external\SDL3-3.4.20\lib\x64;$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64;$(ProjectDir)external\SDL3_image-3.4.10\lib\x64</LibraryPath>
+  </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
@@ -119,15 +123,16 @@
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>SDL3.lib;SDL3_ttf.lib;SDL3_image.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL3.lib;SDL3_ttf.lib;SDL3_image.lib;SDL3.lib;SDL3_ttf.lib;SDL3_image.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
     <PostBuildEvent>
-      <Command>xcopy /y /d "$(ProjectDir)external\SDL3-3.4.20\lib\x64\SDL3.dll" 
-xcopy /y /d "$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64\SDL3_ttf.dll"
-xcopy /y /d "$(ProjectDir)external\SDL3_image-3.4.10\lib\x64\SDL3_image.dll" </Command>
+      <Command>xcopy /y /d "$(ProjectDir)external\SDL3-3.4.20\lib\x64\SDL3.dll" "$(OutDir)"
+xcopy /y /d "$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64\SDL3_ttf.dll" "$(OutDir)"
+xcopy /y /d "$(ProjectDir)external\SDL3_image-3.4.10\lib\x64\SDL3_image.dll" "$(OutDir)"
+</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -143,10 +148,17 @@ xcopy /y /d "$(ProjectDir)external\SDL3_image-3.4.10\lib\x64\SDL3_image.dll" </C
     <Link>
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalDependencies>SDL3.lib;SDL3_ttf.lib;SDL3_image.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
       <EnableSegmentHeap>true</EnableSegmentHeap>
     </Manifest>
+    <PostBuildEvent>
+      <Command>xcopy /y /d "$(ProjectDir)external\SDL3-3.4.20\lib\x64\SDL3.dll" "$(OutDir)"
+xcopy /y /d "$(ProjectDir)external\SDL3_ttf-3.2.2\lib\x64\SDL3_ttf.dll" "$(OutDir)"
+xcopy /y /d "$(ProjectDir)external\SDL3_image-3.4.10\lib\x64\SDL3_image.dll" "$(OutDir)"
+</Command>
+    </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
