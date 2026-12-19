@@ -50,6 +50,8 @@ namespace shmup::core {
 		int m_outputW = 0;
 		int m_outputH = 0;
 
+		int m_selectedLevel = 1;
+
 		std::vector<shmup::game::Entity*> m_entities;
 
 		std::vector<std::string> m_enemyNames;

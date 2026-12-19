@@ -135,7 +135,7 @@ Window::Window()
 
 	SDL_SetWindowIcon(Window, m_logo);
 
-	m_font = TTF_OpenFont("assets/Oxanium-regular.ttf", 48);
+	m_font = TTF_OpenFont("assets/font/Oxanium-regular.ttf", 48);
 
 	if (m_font == nullptr) {
 		std::cout << SDL_GetError();
@@ -190,7 +190,16 @@ void Window::draw() const
 		SDL_Color White{ 255,255,255,255 };
 		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
 		SDL_RenderClear(m_renderer);
-		m_menu->draw(m_renderer, m_font, static_cast<float>(m_outputW), static_cast<float>(m_outputH));
+		m_menu->drawMainMenu(m_renderer, m_font, static_cast<float>(m_outputW), static_cast<float>(m_outputH));
+		SDL_RenderPresent(m_renderer);
+		return;
+	}
+
+	if (getGameState() == GameState::LevelMenu) {
+		SDL_Color White{ 255,255,255,255 };
+		SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
+		SDL_RenderClear(m_renderer);
+		m_menu->drawLevelMenu(m_renderer, m_font, static_cast<float>(m_outputW), static_cast<float>(m_outputH), m_selectedLevel);
 		SDL_RenderPresent(m_renderer);
 		return;
 	}
@@ -380,7 +389,7 @@ void shmup::core::Window::handleClick(float x, float y)
 	if (m_state == GameState::MainMenu) {
 		if (buttonClicked == shmup::game::MenuState::Play) {
 			m_lastClickTime = SDL_GetTicks();
-			m_state = GameState::Playing;
+			m_state = GameState::LevelMenu;
 		}
 
 		else if (buttonClicked == shmup::game::MenuState::Exit) {
@@ -393,7 +402,6 @@ void shmup::core::Window::handleClick(float x, float y)
 		if (buttonClicked == shmup::game::MenuState::Play) {
 			m_lastClickTime = SDL_GetTicks();
 			unloadLevel();
-			loadLevel("assets/level1.txt");
 			m_state = GameState::MainMenu;
 		}
 
@@ -401,6 +409,28 @@ void shmup::core::Window::handleClick(float x, float y)
 			SDL_Event quitEvent;
 			quitEvent.type = SDL_EVENT_QUIT;
 			SDL_PushEvent(&quitEvent);
+		}
+	} else if (m_state == GameState::LevelMenu) {
+		buttonClicked = m_menu->getLevelButtonAt(x, y, static_cast<float>(m_outputW), static_cast<float>(m_outputH));
+		if (buttonClicked == shmup::game::MenuState::Back) {
+			m_lastClickTime = SDL_GetTicks();
+			m_state = GameState::MainMenu;
+		}
+		else if (buttonClicked == shmup::game::MenuState::StartLevel) {
+			m_lastClickTime = SDL_GetTicks();
+			unloadLevel();
+			if (!loadLevel("assets/level" + std::to_string(m_selectedLevel) + ".txt")) {
+				m_state = GameState::LevelMenu;
+			}
+			m_state = GameState::Playing;
+		}
+		else if (buttonClicked == shmup::game::MenuState::SelectLevel1) {
+			m_lastClickTime = SDL_GetTicks();
+			m_selectedLevel = 1;
+		}
+		else if (buttonClicked == shmup::game::MenuState::SelectLevel2) {
+			m_lastClickTime = SDL_GetTicks();
+			m_selectedLevel = 2;
 		}
 	}
 

@@ -5,79 +5,80 @@
 
 using namespace shmup::game;
 
-bool shmup::game::Menu::isInside(SDL_FRect rect, float x,float y) const
+bool shmup::game::Menu::isInside(SDL_FRect rect, float x, float y) const
 {
 	return x >= rect.x && y >= rect.y && x <= rect.x + rect.w && y <= rect.y + rect.h;
 }
 
 void shmup::game::Menu::drawStartRect(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
 {
-	SDL_FRect startRect(valueStartRect(windowWidth,windowHeight));
+	SDL_FRect startRect(valueStartRect(windowWidth, windowHeight));
 
 	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &startRect);
 
-	SDL_Surface* surfaceStart = TTF_RenderText_Blended(font, "Start", 0, SDL_Color{ 255,255,255,255 });
-
-	if (surfaceStart == nullptr) return;
-
-	SDL_Texture* textureStart = SDL_CreateTextureFromSurface(renderer, surfaceStart);
-
-	if (textureStart == nullptr) {
-		SDL_DestroySurface(surfaceStart);
-		return;
-	}
-
-	float textStartW = 0.0f;
-	float textStartH = 0.0f;
-	SDL_GetTextureSize(textureStart, &textStartW, &textStartH);
-
-	SDL_FRect textStartRect{ startRect.x + (startRect.w - textStartW) / 2.0f, startRect.y + (startRect.h - textStartH) / 2.0f, textStartW, textStartH };
-
-	SDL_RenderTexture(renderer, textureStart, nullptr, &textStartRect);
-
-	SDL_DestroyTexture(textureStart);
-	SDL_DestroySurface(surfaceStart);
+	drawCenteredText(renderer, font, "Start", startRect);
 }
 
 void shmup::game::Menu::drawExitRect(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
 {
-	SDL_FRect exitRect(valueExitRect(windowWidth,windowHeight));
+	SDL_FRect exitRect(valueExitRect(windowWidth, windowHeight));
 
 	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &exitRect);
 
-	SDL_Surface* surfaceExit = TTF_RenderText_Blended(font, "Exit", 0, SDL_Color{ 255,255,255,255 });
+	drawCenteredText(renderer, font, "Exit", exitRect);
+}
 
-	if (surfaceExit == nullptr) return;
+void shmup::game::Menu::drawLevelRect(SDL_Renderer* renderer, SDL_Texture* texture, float x, float y, float side) const
+{
+	SDL_FRect rect{ x, y, side, side };
+	SDL_RenderTexture(renderer, texture, nullptr, &rect);
+}
 
-	SDL_Texture* textureExit = SDL_CreateTextureFromSurface(renderer, surfaceExit);
+void Menu::drawCenteredText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text, const SDL_FRect& rect) const
+{
+	SDL_Surface* surface = TTF_RenderText_Blended(font, text.c_str(), 0, SDL_Color{ 255,255,255,255 });
 
-	if (textureExit == nullptr) {
-		SDL_DestroySurface(surfaceExit);
+	if (surface == nullptr) return;
+
+	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
+
+	if (texture == nullptr) {
+		SDL_DestroySurface(surface);
 		return;
 	}
 
-	float textExitW = 0.0f;
-	float textExitH = 0.0f;
+	float textW = 0.0f;
+	float textH = 0.0f;
+	SDL_GetTextureSize(texture, &textW, &textH);
 
-	SDL_GetTextureSize(textureExit, &textExitW, &textExitH);
+	SDL_FRect textRect{ rect.x + (rect.w - textW) / 2.0f, rect.y + (rect.h - textH) / 2.0f, textW, textH };
 
-	SDL_FRect textExitRect{ exitRect.x + (exitRect.w - textExitW) / 2.0f, exitRect.y + (exitRect.h - textExitH) / 2.0f, textExitW, textExitH };
+	SDL_RenderTexture(renderer, texture, nullptr, &textRect);
 
-	SDL_RenderTexture(renderer, textureExit, nullptr, &textExitRect);
-
-	SDL_DestroySurface(surfaceExit);
-	SDL_DestroyTexture(textureExit);
+	SDL_DestroyTexture(texture);
+	SDL_DestroySurface(surface);
 }
 
-
+void shmup::game::Menu::drawGlow(SDL_Renderer* renderer, const SDL_FRect& rect) const
+{
+	Uint8 alpha[3] = { 90, 55, 25 };
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+	for (int i = 0; i < 3; i++) {
+		SDL_FRect glowRect{ rect.x - (i + 1) * 5, rect.y - (i + 1) * 5, rect.w + (i + 1) * 10, rect.h + (i + 1) * 10 };
+		SDL_SetRenderDrawColor(renderer, 255, 140, 40, alpha[i]);
+		SDL_RenderFillRect(renderer, &glowRect);
+	}
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
+}
 
 Menu::Menu(SDL_Renderer* renderer)
 {
+	m_levelNames.push_back("The First Step Into the Hole");
+	m_levelNames.push_back("The Reawakening of the Core");
 
+	m_mainMenuTexture = loadTexture(renderer, "assets/background/menu/menu.png");
 
-	m_texture = loadTexture(renderer, "assets/background/menu/menu.png");
-
-	if (m_texture == nullptr) {
+	if (m_mainMenuTexture == nullptr) {
 		std::cout << SDL_GetError();
 		return;
 	}
@@ -100,13 +101,36 @@ Menu::Menu(SDL_Renderer* renderer)
 		return;
 	}
 
+	m_levelMenuTexture = loadTexture(renderer, "assets/background/menu/levelmenu.png");
+	if (m_levelMenuTexture == nullptr) {
+		std::cout << SDL_GetError();
+		return;
+	}
+
+	m_level1Texture = loadTexture(renderer, "assets/background/menu/level1_preview.png");
+	if (m_level1Texture == nullptr) {
+		std::cout << SDL_GetError();
+		return;
+	}
+
+	m_level2Texture = loadTexture(renderer, "assets/background/menu/level2_preview.png");
+	if (m_level2Texture == nullptr) {
+		std::cout << SDL_GetError();
+		return;
+	}
+
+	m_levelNameTexture = loadTexture(renderer, "assets/background/menu/levelnamebackground.png");
+	if (m_levelNameTexture == nullptr) {
+		std::cout << SDL_GetError();
+		return;
+	}
 }
 
 Menu::~Menu()
 {
-	if (m_texture != nullptr) {
-		SDL_DestroyTexture(m_texture);
-		m_texture = nullptr;
+	if (m_mainMenuTexture != nullptr) {
+		SDL_DestroyTexture(m_mainMenuTexture);
+		m_mainMenuTexture = nullptr;
 	}
 
 	if (m_victoryTexture != nullptr) {
@@ -123,13 +147,34 @@ Menu::~Menu()
 		SDL_DestroyTexture(m_buttonTexture);
 		m_buttonTexture = nullptr;
 	}
+
+	if (m_levelMenuTexture != nullptr) {
+		SDL_DestroyTexture(m_levelMenuTexture);
+		m_levelMenuTexture = nullptr;
+	}
+
+	if (m_level1Texture != nullptr) {
+		SDL_DestroyTexture(m_level1Texture);
+		m_level1Texture = nullptr;
+	}
+
+	if (m_level2Texture != nullptr) {
+		SDL_DestroyTexture(m_level2Texture);
+		m_level2Texture = nullptr;
+	}
+
+	if (m_levelNameTexture != nullptr) {
+		SDL_DestroyTexture(m_levelNameTexture);
+		m_levelNameTexture = nullptr;
+	}
+
 }
 
 SDL_FRect Menu::valueStartRect(float windowWidth, float windowHeight) const
 {
-	
+
 	return { windowWidth * 0.4f, windowHeight * 0.55f, windowWidth * 0.2f, windowHeight * 0.1f };
-	
+
 }
 
 SDL_FRect shmup::game::Menu::valueExitRect(float windowWidth, float windowHeight) const
@@ -137,27 +182,52 @@ SDL_FRect shmup::game::Menu::valueExitRect(float windowWidth, float windowHeight
 	return { windowWidth * 0.4f ,windowHeight * 0.7f ,windowWidth * 0.2f ,windowHeight * 0.1f };
 }
 
-void Menu::draw(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
+SDL_FRect shmup::game::Menu::valueLevel1Rect(float windowWidth, float windowHeight) const
 {
-	
-	if (m_texture == nullptr) {
+	return { windowWidth * 0.23f, windowHeight * 0.32f, windowHeight * 0.34f, windowHeight * 0.34f };
+}
+
+SDL_FRect shmup::game::Menu::valueLevel2Rect(float windowWidth, float windowHeight) const
+{
+	return { windowWidth - windowWidth * 0.23f - windowHeight * 0.34f, windowHeight * 0.32f, windowHeight * 0.34f, windowHeight * 0.34f };
+}
+
+SDL_FRect shmup::game::Menu::valueLevelNameRect(float windowWidth, float windowHeight) const
+{
+	return { (windowWidth - windowWidth * 0.30f) / 2, windowHeight * 0.10f ,windowWidth * 0.35f,windowHeight * 0.14f };
+}
+
+SDL_FRect shmup::game::Menu::valueLevelStartRect(float windowWidth, float windowHeight) const
+{
+	return { (windowWidth - windowWidth * 0.2f) / 2, windowHeight * 0.82f, windowWidth * 0.2f, windowHeight * 0.1f };
+}
+
+SDL_FRect shmup::game::Menu::valueBackRect(float windowWidth, float windowHeight) const
+{
+	return { windowWidth * 0.02f, windowHeight * 0.91f,windowWidth * 0.14f, windowHeight * 0.07f };
+}
+
+void Menu::drawMainMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
+{
+
+	if (m_mainMenuTexture == nullptr) {
 		return;
 	}
 
 	float textureW = 0.0f;
 	float textureH = 0.0f;
 
-	SDL_GetTextureSize(m_texture, &textureW, &textureH);
+	SDL_GetTextureSize(m_mainMenuTexture, &textureW, &textureH);
 
 	float ratio = windowHeight / textureH;
 	float widthDisplay = textureW * ratio;
 
 	SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,0.0f ,widthDisplay ,windowHeight };
 
-	SDL_RenderTexture(renderer, m_texture, nullptr, &rect);
+	SDL_RenderTexture(renderer, m_mainMenuTexture, nullptr, &rect);
 
 	SDL_SetRenderDrawColor(renderer, 72, 72, 72, 255);
-	
+
 	drawStartRect(renderer, font, windowWidth, windowHeight);
 	drawExitRect(renderer, font, windowWidth, windowHeight);
 }
@@ -170,6 +240,27 @@ MenuState shmup::game::Menu::getButtonAt(float x, float y, float windowWidth, fl
 
 	if (isInside(valueExitRect(windowWidth, windowHeight), x, y) == true) {
 		return MenuState::Exit;
+	}
+
+	return MenuState::None;
+}
+
+MenuState shmup::game::Menu::getLevelButtonAt(float x, float y, float windowWidth, float windowHeight) const
+{
+	if (isInside(valueBackRect(windowWidth, windowHeight), x, y) == true) {
+		return MenuState::Back;
+	}
+
+	if (isInside(valueLevelStartRect(windowWidth, windowHeight), x, y) == true) {
+		return MenuState::StartLevel;
+	}
+
+	if (isInside(valueLevel1Rect(windowWidth, windowHeight), x, y) == true) {
+		return MenuState::SelectLevel1;
+	}
+
+	if (isInside(valueLevel2Rect(windowWidth, windowHeight), x, y) == true) {
+		return MenuState::SelectLevel2;
 	}
 
 	return MenuState::None;
@@ -202,7 +293,7 @@ void Menu::drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth
 	SDL_RenderFillRect(renderer, &victoryBackGround);
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
-	
+
 
 	if (state == MenuState::GameOver) {
 		if (m_gameOverTexture != nullptr) {
@@ -233,28 +324,64 @@ void Menu::drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth
 
 	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &startRect);
 
-	SDL_Surface* surfaceMainMenu = TTF_RenderText_Blended(font, "Main Menu", 0, SDL_Color{ 255,255,255,255 });
+	drawCenteredText(renderer, font, "Main Menu", startRect);
 
-	if (surfaceMainMenu == nullptr) return;
+	drawExitRect(renderer, font, windowWidth, windowHeight);
+}
 
-	SDL_Texture* textureStart = SDL_CreateTextureFromSurface(renderer, surfaceMainMenu);
-
-	if (textureStart == nullptr) {
-		SDL_DestroySurface(surfaceMainMenu);
+void shmup::game::Menu::drawLevelMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight, int selectedLevel) const
+{
+	if (m_levelMenuTexture == nullptr) {
 		return;
 	}
 
-	float textStartW = 0.0f;
-	float textStartH = 0.0f;
-	SDL_GetTextureSize(textureStart, &textStartW, &textStartH);
+	float textureW = 0.0f;
+	float textureH = 0.0f;
 
-	SDL_FRect textStartRect{ startRect.x + (startRect.w - textStartW) / 2.0f, startRect.y + (startRect.h - textStartH) / 2.0f, textStartW, textStartH };
+	SDL_GetTextureSize(m_levelMenuTexture, &textureW, &textureH);
 
-	SDL_RenderTexture(renderer, textureStart, nullptr, &textStartRect);
+	float ratio = windowHeight / textureH;
+	float widthDisplay = textureW * ratio;
 
-	SDL_DestroyTexture(textureStart);
-	SDL_DestroySurface(surfaceMainMenu);
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+	SDL_FRect rect{ (windowWidth - widthDisplay) / 2 ,0.0f ,widthDisplay ,windowHeight };
+	SDL_RenderTexture(renderer, m_levelMenuTexture, nullptr, &rect);
+	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 192);
+	SDL_RenderFillRect(renderer, &rect);
+	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
-	
-	drawExitRect(renderer, font, windowWidth, windowHeight);
+	SDL_FRect level1Rect(valueLevel1Rect(windowWidth, windowHeight));
+	SDL_FRect level2Rect(valueLevel2Rect(windowWidth, windowHeight));
+
+	if (selectedLevel == 1) {
+		drawGlow(renderer, level1Rect);
+	}
+	else if (selectedLevel == 2) {
+		drawGlow(renderer, level2Rect);
+	}
+
+	drawLevelRect(renderer, m_level1Texture, level1Rect.x, level1Rect.y, level1Rect.w);
+	drawLevelRect(renderer, m_level2Texture, level2Rect.x, level2Rect.y, level2Rect.w);
+
+	SDL_FRect levelNameRect(valueLevelNameRect(windowWidth, windowHeight));
+
+	SDL_RenderTexture(renderer, m_levelNameTexture, nullptr, &levelNameRect);
+
+	if (selectedLevel >= 1 && selectedLevel <= static_cast<int>(m_levelNames.size())) {
+		drawCenteredText(renderer, font, m_levelNames[selectedLevel - 1], levelNameRect);
+	}
+
+	SDL_FRect startRect(valueLevelStartRect(windowWidth, windowHeight));
+	SDL_FRect backRect(valueBackRect(windowWidth, windowHeight));
+
+	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &startRect);
+	SDL_RenderTexture(renderer, m_buttonTexture, nullptr, &backRect);
+
+	drawCenteredText(renderer, font, "Start", startRect);
+	drawCenteredText(renderer, font, "Back", backRect);
+
+
+
+
+
 }
