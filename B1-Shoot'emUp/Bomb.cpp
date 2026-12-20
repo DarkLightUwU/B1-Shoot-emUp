@@ -17,6 +17,7 @@ Bomb::Bomb(float centerX, float centerY, float radius, float chargeTime, int dam
 	m_height = radius * 2.0f;
 }
 
+// Timer only: the bomb disappears after charge + explosion time.
 void Bomb::update(float seconds)
 {
 	m_timer += seconds;
@@ -26,6 +27,7 @@ void Bomb::update(float seconds)
 	}
 }
 
+// Outline = final radius (48-segment polygon). Inner disc = horizontal lines,
 void Bomb::draw(SDL_Renderer* renderer, float cameraX) const
 {
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
@@ -66,6 +68,7 @@ bool Bomb::hasHit() const { return m_hasHit; }
 void Bomb::markHit() { m_hasHit = true; }
 int Bomb::getDamage() const { return m_damage; }
 
+// Closest point of the rectangle to the circle centre; hit if its distance <= radius.
 bool Bomb::touches(const Entity& other) const
 {
 	float left = other.getCoordinateX();

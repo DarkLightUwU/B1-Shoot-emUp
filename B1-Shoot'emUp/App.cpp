@@ -11,6 +11,7 @@ bool App::isLoaded() const
 	return m_Window.isLoaded() && m_SdlContext.isLoaded();
 }
 
+// Main loop: delta time, events, update, draw.
 int App::run()
 {
 	if (isLoaded() != true) {
@@ -49,10 +50,6 @@ int App::run()
 				if (event.button.button == SDL_BUTTON_LEFT) {
 					m_Window.handleClick(event.button.x, event.button.y);
 				}
-			}
-
-			if (event.key.key == SDLK_F1) {
-				m_Window.skipToBoss();
 			}
 		}
 

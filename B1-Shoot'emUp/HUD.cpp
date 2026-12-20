@@ -6,6 +6,7 @@
 
 using namespace shmup::game;
 
+// Score text at the top right.
 void HUD::drawScore(SDL_Renderer* renderer, TTF_Font* font) const
 {
 	int outputW;
@@ -63,6 +64,7 @@ void HUD::addScore()
 	m_score += 3600;
 }
 
+// Draws the three parts of the HUD.
 void HUD::draw(SDL_Renderer* renderer, TTF_Font* font,const Boss* boss, const Player* player) const
 {
 	drawScore(renderer, font);
@@ -70,6 +72,7 @@ void HUD::draw(SDL_Renderer* renderer, TTF_Font* font,const Boss* boss, const Pl
 	drawBossHealthBar(renderer, font, boss);
 }
 
+// Bar at the bottom of the screen: black border, grey background, red fraction, % text.
 void HUD::drawBossHealthBar(SDL_Renderer* renderer, TTF_Font* font, const Boss* boss) const
 {
 
@@ -140,6 +143,7 @@ void HUD::drawBossHealthBar(SDL_Renderer* renderer, TTF_Font* font, const Boss* 
 	
 }
 
+// Same bar for the player, at the top left.
 void shmup::game::HUD::drawPlayerHealthBar(SDL_Renderer* renderer, TTF_Font* font, const Player* player) const
 {
 	if (player == nullptr) return;

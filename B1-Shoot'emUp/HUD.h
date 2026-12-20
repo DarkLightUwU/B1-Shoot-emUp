@@ -8,6 +8,7 @@ namespace shmup::game {
 	class Boss;
 	class Player;
 
+	// Heads-up display: score and health bars.
 	class HUD
 	{
 

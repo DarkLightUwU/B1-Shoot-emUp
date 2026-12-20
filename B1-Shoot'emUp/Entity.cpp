@@ -9,6 +9,7 @@ using namespace shmup::game;
 ////////////             Entity              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Entity (base class) ----------
 Entity::Entity()
 {
 }
@@ -45,6 +46,7 @@ bool Entity::isAlive() const
 	return m_isAlive;
 }
 
+// Axis-aligned bounding box test. The other entity is shifted by cameraX (world -> screen).
 bool Entity::overlaps(const Entity& other, float cameraX) const
 {
 	return other.isAlive() && m_coordinateX + m_width >= other.m_coordinateX - cameraX && m_coordinateX <= other.m_coordinateX - cameraX + other.m_width && m_coordinateY + m_height >= other.m_coordinateY && m_coordinateY <= other.m_coordinateY + other.m_height;
@@ -91,6 +93,7 @@ float shmup::game::Entity::getWidth() const
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Projectile ----------
 Projectile::Projectile(std::string name, float velocityX, float velocityY, int damage, Team team)
 {
 	m_type = EntityType::Projectile;
@@ -108,6 +111,7 @@ Projectile::Projectile(std::string name, float velocityX, float velocityY, int d
 
 
 
+// Move, then apply acceleration to the vertical velocity (v += a * dt).
 void Projectile::update(float seconds)
 {
 	m_coordinateX += m_velocityX * seconds;
@@ -131,6 +135,7 @@ void Projectile::update(float seconds)
 
 }
 
+// Player shots are blue, enemy shots are orange.
 void Projectile::draw(SDL_Renderer* renderer, float cameraX) const
 {
 	if (m_team == Team::Player) {
@@ -165,6 +170,7 @@ void Projectile::setAccelerationY(float acceleration)
 ////////////             Character              ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Character ----------
 Character::Character(std::string name, int hp, float speed)
 {
 
@@ -200,6 +206,7 @@ int Character::getHealthPoint() const
 	return m_healthPoint;
 }
 
+// Damage is ignored while invincible; health never goes below zero.
 void shmup::game::Character::takeDamage(int damage)
 {
 	if (!m_invincible) {
@@ -227,6 +234,7 @@ bool shmup::game::Player::consumeShot()
 ////////////             Player              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Player ----------
 Player::Player(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
 	m_type = EntityType::Player;
@@ -235,6 +243,7 @@ Player::Player(std::string name, int hp, float speed) : Character(name, hp, spee
 	m_coordinateY = 400;
 }
 
+// Keyboard movement (arrows or WASD) and automatic fire timer.
 void Player::update(float seconds)
 {
 	m_animation->update(seconds);
@@ -280,6 +289,7 @@ void Player::update(float seconds)
 	m_width = displayW;
 	m_height = displayH;
 
+	// Keep the player inside the allowed part of the screen (left 55 % horizontally).
 	if (m_coordinateX < 0) {
 		m_coordinateX = 0;
 	}
@@ -328,11 +338,13 @@ void Player::draw(SDL_Renderer* renderer, float cameraX) const
 ////////////             Enemy              ///////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Enemy ----------
 Enemy::Enemy(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
 	m_type = EntityType::Enemy;
 }
 
+// Advance the animation, compute the on-screen size and run the fire timer.
 void Enemy::update(float seconds)
 {
 	m_animation->update(seconds);
@@ -384,6 +396,7 @@ void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
 	SDL_RenderTexture(renderer, frame, nullptr, &enemyRect);
 }
 
+// Same "consume" pattern as the player: the flag is read once.
 bool shmup::game::Enemy::consumeShot()
 {
 	if (m_shotReady == true) {
@@ -399,6 +412,7 @@ bool shmup::game::Enemy::consumeShot()
 ////////////             BOSS              ////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Boss ----------
 Boss::Boss(std::string name, int hp, float speed) : Enemy(name, hp, speed)
 {
 	m_type = EntityType::Boss;
@@ -409,6 +423,7 @@ Boss::Boss(std::string name, int hp, float speed) : Enemy(name, hp, speed)
 	m_fireTimer = m_fireDelay;
 }
 
+// Rage phase: below 50 % health the boss fires faster.
 void Boss::update(float seconds)
 {
 	m_animation->update(seconds);

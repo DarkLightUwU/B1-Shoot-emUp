@@ -17,12 +17,15 @@ namespace shmup::game {
 ////////////             Entity              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+	// Kinds of entities; used to know which concrete class hides behind an Entity*
 	enum class EntityType { Projectile, Player, Enemy, Boss, Beam, Bomb, None };
 
+	// Abstract base class of everything that lives in the game world.
 	class Entity {
 		
 	protected:
 
+		// Data shared by all entities (protected: derived classes use it directly).
 		std::string m_name;
 
 		float m_speed = 0;
@@ -30,9 +33,11 @@ namespace shmup::game {
 		float m_width = 0.0f;
 		float m_height = 0.0f;
 
+		// Size of the render output, refreshed every frame by Window.
 		float m_screenW = 0.0f;
 		float m_screenH = 0.0f;
 
+		// Position: world coordinates for Enemy/Boss, screen coordinates for the Player,
 		float m_coordinateX = 0.0f;
 		float m_coordinateY = 0.0f;
 
@@ -40,6 +45,7 @@ namespace shmup::game {
 
 		float m_heightFraction = 0.1f;
 
+		// Dead entities are removed and deleted at the end of Window::update.
 		bool m_isAlive = true;
 
 		EntityType m_type = EntityType::None;
@@ -52,6 +58,7 @@ namespace shmup::game {
 		Entity();
 		virtual ~Entity();
 
+		// Pure virtual: each entity type implements its own behaviour.
 		virtual void update(float seconds) = 0;
 
 		virtual void draw(SDL_Renderer* renderer, float cameraX) const = 0;
@@ -66,8 +73,10 @@ namespace shmup::game {
 
 		bool isAlive() const;
 
+		// AABB collision test. cameraX converts the other entity from world to screen coordinates.
 		bool overlaps(const Entity&, float cameraX = 0.0f) const;
 
+		// True when the entity is fully behind the left edge of the camera.
 		bool isOffScreenLeft(float cameraX) const;
 
 		void kill();
@@ -84,8 +93,10 @@ namespace shmup::game {
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// Owner of a projectile: decides whom it can hurt.
 	enum class Team { Player, Enemy, None };
 
+	// Straight (or curved) shot. Lives in screen coordinates and dies when it leaves the screen.
 	class Projectile final : public Entity {
 
 		Team m_team = Team::None;
@@ -95,6 +106,7 @@ namespace shmup::game {
 
 		int m_damage = 0;
 
+		// Constant vertical acceleration: gives curved trajectories (parabola).
 		float m_accelerationY = 0.0f;
 
 	public:
@@ -108,6 +120,7 @@ namespace shmup::game {
 
 		Team getTeam() const;
 
+		// Used by the boss "curve" attack.
 		void setAccelerationY(float acceleration);
 
 
@@ -116,6 +129,7 @@ namespace shmup::game {
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Character              ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// Entity with health points and a sprite animation (base of Player and Enemy).
 	class Character : public Entity {
 	protected:
 
@@ -146,6 +160,7 @@ namespace shmup::game {
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Player              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// The ship controlled by the keyboard.
 	class Player final : public Character {
 
 		float m_fireDelay = 0.4f;
@@ -162,6 +177,7 @@ namespace shmup::game {
 
 
 
+		// Returns true once per ready shot, then resets the flag (Window creates the projectile).
 		bool consumeShot();
 
 	};
@@ -170,6 +186,7 @@ namespace shmup::game {
 ////////////             Enemy              ///////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+	// Standard enemy: shoots at a fixed rhythm while visible on screen.
 	class Enemy : public Character {
 	protected:
 
@@ -194,6 +211,7 @@ namespace shmup::game {
 ////////////////////////////////////////////////////////////////////////////
 ////////////             BOSS              ////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// Final enemy of a level; its attack pattern depends on m_attackLevel (read from the level file).
 	class Boss final : public Enemy {
 
 		int m_attackLevel = 1;

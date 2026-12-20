@@ -4,6 +4,7 @@
 #include <random>
 #include <cstdint>
 
+// Frees a resource with the given function, then nulls the pointer.
 #define SAFE_DELETE(X, CALLEE) { if(X) { CALLEE(X); X = nullptr; } }
 
 namespace shmup::game {
@@ -27,12 +28,15 @@ struct SDL_FPoint;
 
 namespace shmup::core {
 
+	// Global state machine of the application.
 	enum class GameState{Playing,Victory,GameOver,MainMenu,LevelMenu};
 
+	// Owns the SDL window/renderer, every entity of the current level, the HUD and the menus.
 	class Window
 	{
 		GameState m_state = GameState::MainMenu;
 
+		// Random generator used for enemy spawns and boss attack choice.
 		std::mt19937 m_generator;
 
 		SDL_Window* m_window = nullptr;
@@ -46,6 +50,7 @@ namespace shmup::core {
 		std::vector<SDL_Texture*> m_backgrounds;
 		std::vector<SDL_Texture*> m_walls;
 
+		// Camera position in world coordinates (the level scrolls to the right).
 		float m_offset = 0.0f;
 
 		int m_outputW = 0;
@@ -53,8 +58,10 @@ namespace shmup::core {
 
 		int m_selectedLevel = 1;
 
+		// Level files, in the order given by assets/levels.txt.
 		std::vector<std::string> m_levelPaths;
 
+		// Owns every entity (player, enemies, boss, shots, beams, bombs).
 		std::vector<shmup::game::Entity*> m_entities;
 
 		std::vector<std::string> m_enemyNames;
@@ -65,6 +72,7 @@ namespace shmup::core {
 
 		float sectionWidth() const;
 
+		// Non-owning shortcuts: the objects are owned by m_entities.
 		shmup::game::Player* m_player = nullptr;
 		shmup::game::Boss* m_boss = nullptr;
 
@@ -78,16 +86,20 @@ namespace shmup::core {
 
 		SDL_FPoint genEnemyCoord(int section);
 
+		// True if a living enemy (other than the given one) is visible on screen.
 		bool hasEnemyOnScreen(const shmup::game::Entity* enemy,float offset ,float windowW) const;
 
+		// True if a living enemy remains in the current zone or an earlier one.
 		bool hasEnemyInZone(float offset) const;
 
 		bool loadLevelList(const std::string& path);
 
+		// State of the spiral attack, which fires over several frames.
 		int m_spiralShotsLeft = 0;
 		float m_spiralTimer = 0.0f;
 		float m_spiralAngle = 0.0f;
 
+		// One method per boss attack (chosen in update through a switch).
 		void spawnBossFan(std::vector<shmup::game::Projectile*>& shots);
 
 		void spawnBossAimedShot(std::vector<shmup::game::Projectile*>& shots);
@@ -128,6 +140,7 @@ namespace shmup::core {
 
 		void unloadLevel();
 
+		// Test shortcut (F1): jump to the boss fight.
 		void skipToBoss();
 
 	};

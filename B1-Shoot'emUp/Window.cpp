@@ -22,6 +22,7 @@
 
 using namespace shmup::core;
 
+// Loads each PNG of the list into a texture.
 bool shmup::core::Window::loadBackAsset(const std::vector<std::string>& names, std::vector<SDL_Texture*>& backAssets)
 {
 	for (const std::string& name : names) {
@@ -49,6 +50,7 @@ bool shmup::core::Window::loadBackAsset(const std::vector<std::string>& names, s
 	return true;
 }
 
+// Picks a random enemy sprite among those allowed by the level file.
 std::string Window::pickEnemyName()
 {
 	if (m_enemyNames.empty()) return "";
@@ -61,6 +63,7 @@ std::string Window::pickEnemyName()
 
 }
 
+// Width of one background section once scaled to the window height
 float Window::sectionWidth() const
 {
 	int windowH;
@@ -81,6 +84,7 @@ float Window::sectionWidth() const
 }
 
 
+// Creates an enemy at world position (x, y); the Window owns it.
 bool shmup::core::Window::spawnEnemy(float x, float y)
 {
 	shmup::game::Enemy* enemy = new shmup::game::Enemy("Eater", 33, 0);
@@ -96,6 +100,7 @@ bool shmup::core::Window::spawnEnemy(float x, float y)
 	return true;
 }
 
+// Random position inside the given zone (kept away from the walls).
 SDL_FPoint shmup::core::Window::genEnemyCoord(int section)
 {
 	int windowW = 0;
@@ -109,6 +114,7 @@ SDL_FPoint shmup::core::Window::genEnemyCoord(int section)
 	return SDL_FPoint{ distributionX(m_generator), distributionY(m_generator) };
 }
 
+// screenX = world x - camera; the enemy is visible if it overlaps [0, windowW].
 bool shmup::core::Window::hasEnemyOnScreen(const shmup::game::Entity* enemy, float offset, float windowW) const
 {
 	for (shmup::game::Entity* entity : m_entities) {
@@ -124,6 +130,7 @@ bool shmup::core::Window::hasEnemyOnScreen(const shmup::game::Entity* enemy, flo
 
 }
 
+// Compares the zone index of each living enemy with the camera zone.
 bool shmup::core::Window::hasEnemyInZone(float offset) const
 {
 	int zone = static_cast<int>(offset / sectionWidth());
@@ -140,6 +147,7 @@ bool shmup::core::Window::hasEnemyInZone(float offset) const
 
 }
 
+// Reads the global file that gives the order of the levels.
 bool shmup::core::Window::loadLevelList(const std::string& path)
 {
 	std::ifstream file(path);
@@ -159,6 +167,7 @@ bool shmup::core::Window::loadLevelList(const std::string& path)
 	return !m_levelPaths.empty();
 }
 
+// Attack 0: fan of 5 straight shots with different vertical speeds.
 void Window::spawnBossFan(std::vector<shmup::game::Projectile*>& shots)
 {
 	float bossScreenX = m_boss->getCoordinateX() - m_offset;
@@ -173,6 +182,7 @@ void Window::spawnBossFan(std::vector<shmup::game::Projectile*>& shots)
 	}
 }
 
+// Attack 1: one shot aimed at the player.
 void Window::spawnBossAimedShot(std::vector<shmup::game::Projectile*>& shots)
 {
 	float bossScreenX = m_boss->getCoordinateX() - m_offset;
@@ -194,6 +204,7 @@ void Window::spawnBossAimedShot(std::vector<shmup::game::Projectile*>& shots)
 	shots.push_back(projectile);
 }
 
+// Attack 2: half circle of shots. The angle is in radians; cos/sin give the velocity
 void Window::spawnBossHalfCircle(std::vector<shmup::game::Projectile*>& shots)
 {
 	float bossScreenX = m_boss->getCoordinateX() - m_offset;
@@ -211,6 +222,7 @@ void Window::spawnBossHalfCircle(std::vector<shmup::game::Projectile*>& shots)
 	}
 }
 
+// Attack 3: shots with a vertical acceleration, so they follow curved paths.
 void Window::spawnBossCurve(std::vector<shmup::game::Projectile*>& shots)
 {
 	float bossScreenX = m_boss->getCoordinateX() - m_offset;
@@ -224,6 +236,7 @@ void Window::spawnBossCurve(std::vector<shmup::game::Projectile*>& shots)
 	}
 }
 
+// Attack 4: a wall of shots with a gap of 3 rows at a random place.
 void Window::spawnBossWall(std::vector<shmup::game::Projectile*>& shots)
 {
 	float bossScreenX = m_boss->getCoordinateX() - m_offset;
@@ -243,6 +256,7 @@ void Window::spawnBossWall(std::vector<shmup::game::Projectile*>& shots)
 	}
 }
 
+// Attack 5: two vertical beams, one on the player and one random.
 void Window::spawnBossBeams()
 {
 	float beamWidth = 0.07f * m_outputW;
@@ -257,6 +271,7 @@ void Window::spawnBossBeams()
 	m_entities.push_back(random);
 }
 
+// Attack 6: six circles of random size; bigger circles charge longer.
 void Window::spawnBossBombs()
 {
 	std::uniform_real_distribution<float> distributionX(0.08f * m_outputW, 0.6f * m_outputW);
@@ -272,6 +287,7 @@ void Window::spawnBossBombs()
 	}
 }
 
+// Attack 8: summons enemies, but never more than 3 living ones at the same time.
 void Window::spawnBossSummon()
 {
 	int livingEnemies = 0;
@@ -289,6 +305,7 @@ void Window::spawnBossSummon()
 	}
 }
 
+// Attack 7: starts the spiral; its shots are fired one by one in update().
 void Window::startBossSpiral()
 {
 	m_spiralShotsLeft = 30;
@@ -296,6 +313,7 @@ void Window::startBossSpiral()
 	m_spiralTimer = 0.0f;
 }
 
+// Creates the window, renderer, font, menu and HUD, then loads the first level.
 Window::Window()
 {
 	std::random_device device;
@@ -345,6 +363,7 @@ Window::Window()
 }
 
 
+// Releases everything this class owns.
 Window::~Window()
 {
 	if (m_menu != nullptr) {
@@ -377,6 +396,7 @@ bool Window::isLoaded() const
 
 }
 
+// Draws the current state: menus, or the level (background, entities, walls, HUD, end screen).
 void Window::draw() const
 {
 	if (getGameState() == GameState::MainMenu) {
@@ -430,6 +450,7 @@ void Window::draw() const
 	SDL_RenderPresent(m_renderer);
 }
 
+// Draws the sections side by side, shifted by the camera offset.
 void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 {
 	int windowW = 0;
@@ -457,12 +478,14 @@ void Window::displayBackground(const std::vector<SDL_Texture*>& texture) const
 	}
 }
 
+// One step of the game loop: scrolling, entity updates, spawns, collisions, clean-up.
 void Window::update(float seconds)
 {
 	SDL_GetRenderOutputSize(m_renderer, &m_outputW, &m_outputH);
 
 	if (getGameState() != GameState::Playing) return;
 
+	// Last camera position: the boss zone.
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 	
 	float scrollSpeed;
@@ -471,6 +494,7 @@ void Window::update(float seconds)
 	bool enemyVisible = hasEnemyOnScreen(nullptr, m_offset, static_cast<float>(m_outputW));
 	bool zoneBusy = hasEnemyInZone(m_offset);
 
+	// The camera scrolls slowly while enemies remain in the zone, and fast once it is cleared.
 	if (zoneBusy) {
 		scrollSpeed = 20.0f;
 	}
@@ -480,6 +504,7 @@ void Window::update(float seconds)
 
 	m_offset = m_offset + scrollSpeed * seconds;
 
+	// Enemy shots disappear when no enemy is visible (except during the boss fight).
 	if (!enemyVisible && !atBoss) {
 		for (shmup::game::Entity* entity : m_entities) {
 			if (entity->getEntityType() == shmup::game::EntityType::Projectile) {
@@ -500,6 +525,7 @@ void Window::update(float seconds)
 	}
 
 
+	// Automatic player shot, created in screen coordinates.
 	if (m_player->consumeShot()) {
 		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", 600.0f, 0.0f, 13, shmup::game::Team::Player);
 
@@ -508,10 +534,12 @@ void Window::update(float seconds)
 		m_entities.push_back(projectile);
 	}
 
+	// New shots are collected here and added after the loops (never push_back while iterating).
 	std::vector<shmup::game::Projectile*> enemyShots;
 
 	for (shmup::game::Entity* entity : m_entities) {
 		if (entity->getEntityType() == shmup::game::EntityType::Enemy && entity->isAlive()) {
+			// Visible enemies shoot when their timer is ready.
 			shmup::game::Enemy* enemy = static_cast<shmup::game::Enemy*>(entity);
 
 			float screenX = enemy->getCoordinateX() - m_offset;
@@ -525,6 +553,7 @@ void Window::update(float seconds)
 		}
 	}
 
+	// Boss 1 only fires the fan; from attack level 2 the boss picks a random attack.
 	if (m_boss != nullptr && m_boss->consumeShot()) {
 		int attack = 0;
 
@@ -533,6 +562,7 @@ void Window::update(float seconds)
 			attack = distribution(m_generator);
 		}
 
+		// Dispatch to the method of the chosen attack.
 		switch (attack) {
 		case 0: spawnBossFan(enemyShots); break;
 		case 1: spawnBossAimedShot(enemyShots); break;
@@ -546,6 +576,7 @@ void Window::update(float seconds)
 		}
 	}
 
+	// Spiral attack: one shot every 0.07 s, rotating the angle each time.
 	if (m_spiralShotsLeft > 0 && m_boss != nullptr) {
 		m_spiralTimer -= seconds;
 
@@ -564,10 +595,12 @@ void Window::update(float seconds)
 		}
 	}
 
+	// Transfer the new shots to the entity list.
 	for (shmup::game::Projectile* shot : enemyShots) {
 		m_entities.push_back(shot);
 	}
 
+	// The boss becomes vulnerable once the camera reaches the boss zone.
 	if (m_boss != nullptr && m_offset >= offsetMax) {
 		m_boss->setInvincible(false);
 	}
@@ -575,6 +608,7 @@ void Window::update(float seconds)
 	for (shmup::game::Entity* entity : m_entities) {
 		if (entity->getEntityType() == shmup::game::EntityType::Projectile && entity->isAlive()) {
 			shmup::game::Projectile* shot = static_cast<shmup::game::Projectile*>(entity);
+			// Player shots hurt enemies and the boss (the enemy is converted from world to screen by overlaps).
 			if (shot->getTeam() == shmup::game::Team::Player) {
 				for (shmup::game::Entity* character : m_entities) {
 					if (character->getEntityType() == shmup::game::EntityType::Enemy || character->getEntityType() == shmup::game::EntityType::Boss) {
@@ -593,6 +627,7 @@ void Window::update(float seconds)
 					}
 				}
 			}
+			// Enemy shots hurt the player.
 			else if (shot->getTeam() == shmup::game::Team::Enemy && m_player != nullptr) {
 				if (shot->overlaps(*m_player)) {
 					m_player->takeDamage(shot->getDamage());
@@ -607,11 +642,13 @@ void Window::update(float seconds)
 	}
 
 	for (shmup::game::Entity* entity : m_entities) {
+		// Game over if an enemy slips behind the camera.
 		if (entity->getEntityType() == shmup::game::EntityType::Enemy && entity->isAlive() && entity->isOffScreenLeft(m_offset)) {
 			m_state = GameState::GameOver;
 		}
 	}
 
+	// Damage of beams and bombs; they only hurt during their dangerous phase and only once.
 	if (m_player != nullptr) {
 		for (shmup::game::Entity* entity : m_entities) {
 			if (!entity->isAlive()) continue;
@@ -637,6 +674,7 @@ void Window::update(float seconds)
 		}
 	}
 
+	// Clean-up: delete dead entities, iterating backwards so erase() is safe.
 	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {
 		if (!m_entities[i]->isAlive()) {
 			if (m_entities[i]->getEntityType() == shmup::game::EntityType::Boss) {
@@ -649,11 +687,13 @@ void Window::update(float seconds)
 	}
 }
 
+// Simple getter on the state machine.
 GameState shmup::core::Window::getGameState() const
 {
 	return m_state;
 }
 
+// Mouse clicks, interpreted according to the current state (menus and end screens).
 void shmup::core::Window::handleClick(float x, float y)
 {
 	if (getGameState() == GameState::Playing) return;
@@ -722,6 +762,7 @@ void shmup::core::Window::handleClick(float x, float y)
 
 }
 
+// Frees everything that belongs to the current level and resets the camera and the HUD.
 void Window::unloadLevel()
 {
 	for (shmup::game::Entity* entity : m_entities) {
@@ -749,6 +790,7 @@ void Window::unloadLevel()
 	m_hud = new shmup::game::HUD();
 }
 
+// Test shortcut: put the camera in the boss zone and kill all normal enemies.
 void shmup::core::Window::skipToBoss()
 {
 	if (getGameState() != GameState::Playing) return;
@@ -762,6 +804,7 @@ void shmup::core::Window::skipToBoss()
 	}
 }
 
+// Builds a level from its text file: backgrounds, player, boss and enemies.
 bool Window::loadLevel(const std::string& path)
 {
 	Level level;
@@ -797,12 +840,14 @@ bool Window::loadLevel(const std::string& path)
 		return false;
 	}
 
+	// Attack pattern chosen by the "bossattack" keyword of the level file.
 	boss->setAttackLevel(level.getBossAttackLevel());
 	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
 	boss->setInvincible(true);
 	m_boss = boss;
 	m_entities.push_back(boss);
 
+	// Spawns the number of enemies requested for each zone.
 	for (int i = 0; i < level.getEnemyPerWave().size(); i++) {
 		for (int n = 0; n < level.getEnemyPerWave()[i]; n++) {
 			SDL_FPoint position = genEnemyCoord(i);

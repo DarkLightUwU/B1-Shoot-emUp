@@ -5,6 +5,7 @@
 using namespace shmup::core;
 
 
+// Keywords: background, player, boss, enemy, bossattack.
 bool Level::open(const std::string& path)
 {
 	std::ifstream file(path);
@@ -29,6 +30,7 @@ bool Level::open(const std::string& path)
 
 	std::string keyword;
 
+	// Read keyword by keyword, then its arguments with operator>>.
 	while (file >> keyword) {
 		if (keyword == "background") {
 			file >> background >> wall >> enemies;

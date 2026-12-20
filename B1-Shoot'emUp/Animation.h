@@ -10,6 +10,7 @@ struct SDL_Renderer;
 
 namespace shmup::game {
 
+	// Plays an animated GIF as a list of textures, one per frame.
 	class Animation
 	{
 		IMG_Animation* m_gifEntity = nullptr;

@@ -3,9 +3,11 @@
 
 namespace shmup::game {
 
+	// Circular area attack: the outline shows the final size, the inner disc grows until the explosion.
 	class Bomb final : public Entity {
 
 		float m_radius = 0.0f;
+		// Charge time (harmless preview) then a short explosion phase.
 		float m_chargeTime = 0.0f;
 		float m_timer = 0.0f;
 		float m_explosionTime = 0.25f;
@@ -24,6 +26,7 @@ namespace shmup::game {
 		void markHit();
 		int getDamage() const;
 
+		// Circle vs rectangle collision.
 		bool touches(const Entity& other) const;
 	};
 }

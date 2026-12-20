@@ -11,6 +11,7 @@ Beam::Beam(float screenX, int damage)
 	m_damage = damage;
 }
 
+// Beam size follows the screen size; the beam dies after warning + active time.
 void Beam::update(float seconds)
 {
 	m_timer += seconds;
@@ -23,6 +24,7 @@ void Beam::update(float seconds)
 	}
 }
 
+// Translucent red during the warning, almost opaque when dangerous.
 void Beam::draw(SDL_Renderer* renderer, float cameraX) const
 {
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);

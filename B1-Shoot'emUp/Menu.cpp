@@ -34,6 +34,7 @@ void shmup::game::Menu::drawLevelRect(SDL_Renderer* renderer, SDL_Texture* textu
 	SDL_RenderTexture(renderer, texture, nullptr, &rect);
 }
 
+// Renders the text to a texture and centres it in the rectangle.
 void Menu::drawCenteredText(SDL_Renderer* renderer, TTF_Font* font, const std::string& text, const SDL_FRect& rect) const
 {
 	SDL_Surface* surface = TTF_RenderText_Blended(font, text.c_str(), 0, SDL_Color{ 255,255,255,255 });
@@ -59,6 +60,7 @@ void Menu::drawCenteredText(SDL_Renderer* renderer, TTF_Font* font, const std::s
 	SDL_DestroySurface(surface);
 }
 
+// Three translucent rectangles around the selected level.
 void shmup::game::Menu::drawGlow(SDL_Renderer* renderer, const SDL_FRect& rect) const
 {
 	Uint8 alpha[3] = { 90, 55, 25 };
@@ -71,6 +73,7 @@ void shmup::game::Menu::drawGlow(SDL_Renderer* renderer, const SDL_FRect& rect) 
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
 
+// Loads every menu texture; stops at the first failure.
 Menu::Menu(SDL_Renderer* renderer)
 {
 	m_levelNames.push_back("The First Step Into the Hole");
@@ -126,6 +129,7 @@ Menu::Menu(SDL_Renderer* renderer)
 	}
 }
 
+// Destroys the textures.
 Menu::~Menu()
 {
 	if (m_mainMenuTexture != nullptr) {
@@ -170,6 +174,7 @@ Menu::~Menu()
 
 }
 
+// Button rectangles, as fractions of the window size.
 SDL_FRect Menu::valueStartRect(float windowWidth, float windowHeight) const
 {
 
@@ -207,6 +212,7 @@ SDL_FRect shmup::game::Menu::valueBackRect(float windowWidth, float windowHeight
 	return { windowWidth * 0.02f, windowHeight * 0.91f,windowWidth * 0.14f, windowHeight * 0.07f };
 }
 
+// Background scaled to the window height and centred, then the two buttons.
 void Menu::drawMainMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight) const
 {
 
@@ -232,6 +238,7 @@ void Menu::drawMainMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidt
 	drawExitRect(renderer, font, windowWidth, windowHeight);
 }
 
+// Which main-menu button is under the mouse?
 MenuState shmup::game::Menu::getButtonAt(float x, float y, float windowWidth, float windowHeight) const
 {
 	if (isInside(valueStartRect(windowWidth, windowHeight), x, y) == true) {
@@ -245,6 +252,7 @@ MenuState shmup::game::Menu::getButtonAt(float x, float y, float windowWidth, fl
 	return MenuState::None;
 }
 
+// Which level-menu button is under the mouse?
 MenuState shmup::game::Menu::getLevelButtonAt(float x, float y, float windowWidth, float windowHeight) const
 {
 	if (isInside(valueBackRect(windowWidth, windowHeight), x, y) == true) {
@@ -285,6 +293,7 @@ SDL_Texture* shmup::game::Menu::loadTexture(SDL_Renderer* renderer, const char* 
 	return texture;
 }
 
+// Dark veil, Victory or Game Over image, then the buttons.
 void Menu::drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight, MenuState state) const
 {
 	SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
@@ -329,6 +338,7 @@ void Menu::drawEndMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth
 	drawExitRect(renderer, font, windowWidth, windowHeight);
 }
 
+// Level previews with a glow on the selected one, its name, Start and Back.
 void shmup::game::Menu::drawLevelMenu(SDL_Renderer* renderer, TTF_Font* font, float windowWidth, float windowHeight, int selectedLevel) const
 {
 	if (m_levelMenuTexture == nullptr) {
