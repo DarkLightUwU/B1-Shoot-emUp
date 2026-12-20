@@ -17,6 +17,8 @@ namespace shmup::core {
 
 		std::vector<std::string> m_enemyNames;
 
+		int m_bossAttackLevel = 1;
+
 
 	public:
 
@@ -32,5 +34,7 @@ namespace shmup::core {
 		const std::vector<std::string>& getEnemyNames() const;
 
 		const std::vector<int>& getEnemyPerWave() const;
+
+		int getBossAttackLevel() const;
 	};
 }

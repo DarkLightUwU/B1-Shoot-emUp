@@ -12,6 +12,8 @@ player player.gif
 
 boss boss2.gif
 
+bossattack 2
+
 enemy enemy1.gif
 enemy enemy2.gif
 enemy enemy3.gif

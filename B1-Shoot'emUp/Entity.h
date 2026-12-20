@@ -17,7 +17,7 @@ namespace shmup::game {
 ////////////             Entity              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
-	enum class EntityType{Projectile,Player,Enemy,Boss,None};
+	enum class EntityType { Projectile, Player, Enemy, Boss, Beam, Bomb, None };
 
 	class Entity {
 		
@@ -95,6 +95,8 @@ namespace shmup::game {
 
 		int m_damage = 0;
 
+		float m_accelerationY = 0.0f;
+
 	public:
 		Projectile(std::string name, float velocityX, float velocityY, int damage, Team team);
 
@@ -105,6 +107,8 @@ namespace shmup::game {
 		int getDamage() const;
 
 		Team getTeam() const;
+
+		void setAccelerationY(float acceleration);
 
 
 	};
@@ -192,6 +196,8 @@ namespace shmup::game {
 //////////////////////////////////////////////////////////////////////////
 	class Boss final : public Enemy {
 
+		int m_attackLevel = 1;
+
 	public:
 
 		Boss(std::string name, int hp, float speed = 0);
@@ -200,6 +206,9 @@ namespace shmup::game {
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
+		void setAttackLevel(int level);
+
+		int getAttackLevel() const;
 		
 	};
 }

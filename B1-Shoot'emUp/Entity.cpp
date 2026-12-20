@@ -113,6 +113,8 @@ void Projectile::update(float seconds)
 	m_coordinateX += m_velocityX * seconds;
 	m_coordinateY += m_velocityY * seconds;
 
+	m_velocityY += m_accelerationY * seconds;
+
 	if (m_coordinateX > m_screenW) {
 		m_isAlive = false;
 	}
@@ -149,9 +151,14 @@ int Projectile::getDamage() const
 	return m_damage;
 }
 
-Team shmup::game::Projectile::getTeam() const
+Team Projectile::getTeam() const
 {
 	return m_team;
+}
+
+void Projectile::setAccelerationY(float acceleration)
+{
+	m_accelerationY = acceleration;
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -397,6 +404,9 @@ Boss::Boss(std::string name, int hp, float speed) : Enemy(name, hp, speed)
 	m_type = EntityType::Boss;
 
 	m_heightFraction = 0.6f;
+
+	m_fireDelay = 2.0f;
+	m_fireTimer = m_fireDelay;
 }
 
 void Boss::update(float seconds)
@@ -408,6 +418,18 @@ void Boss::update(float seconds)
 	float bossH;
 
 	frame = m_animation->getCurrentFrame();
+
+	if (m_healthPoint * 2 < m_maxHealthPoint) {
+		m_fireDelay = 1.2f;
+	}
+
+	if (!m_invincible) {
+		if (m_fireTimer <= 0) {
+			m_shotReady = true;
+			m_fireTimer = m_fireDelay;
+		}
+		m_fireTimer -= seconds;
+	}
 
 	if (frame == nullptr) return;
 
@@ -446,6 +468,16 @@ void Boss::draw(SDL_Renderer* renderer, float cameraX) const
 
 	SDL_RenderTexture(renderer, frame, nullptr, &bossRect);
 
+}
+
+void shmup::game::Boss::setAttackLevel(int level)
+{
+	m_attackLevel = level;
+}
+
+int shmup::game::Boss::getAttackLevel() const
+{
+	return m_attackLevel;
 }
 
 

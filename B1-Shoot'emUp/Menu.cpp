@@ -194,7 +194,7 @@ SDL_FRect shmup::game::Menu::valueLevel2Rect(float windowWidth, float windowHeig
 
 SDL_FRect shmup::game::Menu::valueLevelNameRect(float windowWidth, float windowHeight) const
 {
-	return { (windowWidth - windowWidth * 0.30f) / 2, windowHeight * 0.10f ,windowWidth * 0.35f,windowHeight * 0.14f };
+	return { (windowWidth - windowWidth * 0.35f) / 2, windowHeight * 0.10f, windowWidth * 0.35f, windowHeight * 0.14f };
 }
 
 SDL_FRect shmup::game::Menu::valueLevelStartRect(float windowWidth, float windowHeight) const

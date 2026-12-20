@@ -4,6 +4,8 @@
 #include "Entity.h"
 #include "HUD.h"
 #include "Menu.h"
+#include "Beam.h"
+#include "Bomb.h"
 // LIBRARY
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
@@ -14,6 +16,7 @@
 #include <iostream>
 #include <random>
 #include <fstream>
+#include <cmath>
 
 
 
@@ -154,6 +157,143 @@ bool shmup::core::Window::loadLevelList(const std::string& path)
 		m_levelPaths.push_back("assets/" + levelPath);
 	}
 	return !m_levelPaths.empty();
+}
+
+void Window::spawnBossFan(std::vector<shmup::game::Projectile*>& shots)
+{
+	float bossScreenX = m_boss->getCoordinateX() - m_offset;
+	float bossMiddleY = m_boss->getCoordinateY() + m_boss->getHeight() * 0.5f;
+
+	float speedsY[5] = { -200.0f, -100.0f, 0.0f, 100.0f, 200.0f };
+
+	for (int i = 0; i < 5; i++) {
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", -300.0f, speedsY[i], 12, shmup::game::Team::Enemy);
+		projectile->setPosition(bossScreenX, bossMiddleY);
+		shots.push_back(projectile);
+	}
+}
+
+void Window::spawnBossAimedShot(std::vector<shmup::game::Projectile*>& shots)
+{
+	float bossScreenX = m_boss->getCoordinateX() - m_offset;
+	float bossMiddleY = m_boss->getCoordinateY() + m_boss->getHeight() * 0.5f;
+
+	float playerMiddleX = m_player->getCoordinateX() + m_player->getWidth() * 0.5f;
+	float playerMiddleY = m_player->getCoordinateY() + m_player->getHeight() * 0.5f;
+
+	float dx = playerMiddleX - bossScreenX;
+	float dy = playerMiddleY - bossMiddleY;
+	float length = std::sqrt(dx * dx + dy * dy);
+
+	if (length == 0.0f) return;
+
+	float speed = 300.0f;
+
+	shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", dx / length * speed, dy / length * speed, 12, shmup::game::Team::Enemy);
+	projectile->setPosition(bossScreenX, bossMiddleY);
+	shots.push_back(projectile);
+}
+
+void Window::spawnBossHalfCircle(std::vector<shmup::game::Projectile*>& shots)
+{
+	float bossScreenX = m_boss->getCoordinateX() - m_offset;
+	float bossMiddleY = m_boss->getCoordinateY() + m_boss->getHeight() * 0.5f;
+
+	const float pi = 3.14159265f;
+	const int count = 9;
+	float speed = 300.0f;
+
+	for (int i = 0; i < count; i++) {
+		float angle = pi / 2.0f + i * pi / (count - 1);
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", std::cos(angle) * speed, std::sin(angle) * speed, 12, shmup::game::Team::Enemy);
+		projectile->setPosition(bossScreenX, bossMiddleY);
+		shots.push_back(projectile);
+	}
+}
+
+void Window::spawnBossCurve(std::vector<shmup::game::Projectile*>& shots)
+{
+	float bossScreenX = m_boss->getCoordinateX() - m_offset;
+	float bossMiddleY = m_boss->getCoordinateY() + m_boss->getHeight() * 0.5f;
+
+	for (int i = 0; i < 6; i++) {
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", -350.0f, 0.0f, 12, shmup::game::Team::Enemy);
+		projectile->setAccelerationY((i - 2.5f) * 120.0f);
+		projectile->setPosition(bossScreenX, bossMiddleY);
+		shots.push_back(projectile);
+	}
+}
+
+void Window::spawnBossWall(std::vector<shmup::game::Projectile*>& shots)
+{
+	float bossScreenX = m_boss->getCoordinateX() - m_offset;
+
+	const int rows = 18;
+	float rowHeight = m_outputH / static_cast<float>(rows);
+
+	std::uniform_int_distribution<int> distribution(1, rows - 5);
+	int gapStart = distribution(m_generator);
+
+	for (int i = 0; i < rows; i++) {
+		if (i >= gapStart && i < gapStart + 3) continue;
+
+		shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", -250.0f, 0.0f, 12, shmup::game::Team::Enemy);
+		projectile->setPosition(bossScreenX, i * rowHeight + rowHeight * 0.5f);
+		shots.push_back(projectile);
+	}
+}
+
+void Window::spawnBossBeams()
+{
+	float beamWidth = 0.07f * m_outputW;
+	float playerMiddleX = m_player->getCoordinateX() + m_player->getWidth() * 0.5f;
+
+	std::uniform_real_distribution<float> distributionX(0.05f * m_outputW, 0.5f * m_outputW);
+
+	shmup::game::Beam* aimed = new shmup::game::Beam(playerMiddleX - beamWidth * 0.5f, 25);
+	shmup::game::Beam* random = new shmup::game::Beam(distributionX(m_generator), 25);
+
+	m_entities.push_back(aimed);
+	m_entities.push_back(random);
+}
+
+void Window::spawnBossBombs()
+{
+	std::uniform_real_distribution<float> distributionX(0.08f * m_outputW, 0.6f * m_outputW);
+	std::uniform_real_distribution<float> distributionY(0.15f * m_outputH, 0.85f * m_outputH);
+	std::uniform_real_distribution<float> distributionRadius(60.0f, 160.0f);
+
+	for (int i = 0; i < 6; i++) {
+		float x = distributionX(m_generator);
+		float y = distributionY(m_generator);
+		float radius = distributionRadius(m_generator);
+
+		m_entities.push_back(new shmup::game::Bomb(x, y, radius, 1.2f + radius * 0.01f, 25));
+	}
+}
+
+void Window::spawnBossSummon()
+{
+	int livingEnemies = 0;
+	for (shmup::game::Entity* entity : m_entities) {
+		if (entity->getEntityType() == shmup::game::EntityType::Enemy && entity->isAlive()) {
+			livingEnemies++;
+		}
+	}
+	if (livingEnemies >= 3) return;
+
+	float worldX = m_offset + m_outputW * 0.6f;
+
+	for (int i = 0; i < 2; i++) {
+		spawnEnemy(worldX, (0.25f + 0.3f * i) * m_outputH);
+	}
+}
+
+void Window::startBossSpiral()
+{
+	m_spiralShotsLeft = 30;
+	m_spiralAngle = 3.14159265f / 2.0f;
+	m_spiralTimer = 0.0f;
 }
 
 Window::Window()
@@ -325,9 +465,9 @@ void Window::update(float seconds)
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
 	
-
 	float scrollSpeed;
 
+	bool atBoss = m_offset >= offsetMax;
 	bool enemyVisible = hasEnemyOnScreen(nullptr, m_offset, static_cast<float>(m_outputW));
 	bool zoneBusy = hasEnemyInZone(m_offset);
 
@@ -340,7 +480,7 @@ void Window::update(float seconds)
 
 	m_offset = m_offset + scrollSpeed * seconds;
 
-	if (!enemyVisible) {
+	if (!enemyVisible && !atBoss) {
 		for (shmup::game::Entity* entity : m_entities) {
 			if (entity->getEntityType() == shmup::game::EntityType::Projectile) {
 				shmup::game::Projectile* shot = static_cast<shmup::game::Projectile*>(entity);
@@ -385,14 +525,51 @@ void Window::update(float seconds)
 		}
 	}
 
+	if (m_boss != nullptr && m_boss->consumeShot()) {
+		int attack = 0;
+
+		if (m_boss->getAttackLevel() >= 2) {
+			std::uniform_int_distribution<int> distribution(0, 8);
+			attack = distribution(m_generator);
+		}
+
+		switch (attack) {
+		case 0: spawnBossFan(enemyShots); break;
+		case 1: spawnBossAimedShot(enemyShots); break;
+		case 2: spawnBossHalfCircle(enemyShots); break;
+		case 3: spawnBossCurve(enemyShots); break;
+		case 4: spawnBossBeams(); break;
+		case 5: spawnBossWall(enemyShots); break;
+		case 6: spawnBossBombs(); break;
+		case 7: startBossSpiral(); break;
+		case 8: spawnBossSummon(); break;
+		}
+	}
+
+	if (m_spiralShotsLeft > 0 && m_boss != nullptr) {
+		m_spiralTimer -= seconds;
+
+		if (m_spiralTimer <= 0.0f) {
+			float bossScreenX = m_boss->getCoordinateX() - m_offset;
+			float bossMiddleY = m_boss->getCoordinateY() + m_boss->getHeight() * 0.5f;
+			float speed = 300.0f;
+
+			shmup::game::Projectile* projectile = new shmup::game::Projectile("Shot", std::cos(m_spiralAngle) * speed, std::sin(m_spiralAngle) * speed, 12, shmup::game::Team::Enemy);
+			projectile->setPosition(bossScreenX, bossMiddleY);
+			enemyShots.push_back(projectile);
+
+			m_spiralAngle += 0.35f;
+			m_spiralShotsLeft--;
+			m_spiralTimer = 0.07f;
+		}
+	}
+
 	for (shmup::game::Projectile* shot : enemyShots) {
 		m_entities.push_back(shot);
 	}
 
-	if (m_boss != nullptr) {
-		if (m_offset == m_backgrounds.size() * sectionWidth() - sectionWidth()) {
-			m_boss->setInvincible(false);
-		}
+	if (m_boss != nullptr && m_offset >= offsetMax) {
+		m_boss->setInvincible(false);
 	}
 
 	for (shmup::game::Entity* entity : m_entities) {
@@ -435,6 +612,30 @@ void Window::update(float seconds)
 		}
 	}
 
+	if (m_player != nullptr) {
+		for (shmup::game::Entity* entity : m_entities) {
+			if (!entity->isAlive()) continue;
+
+			if (entity->getEntityType() == shmup::game::EntityType::Beam) {
+				shmup::game::Beam* beam = static_cast<shmup::game::Beam*>(entity);
+				if (beam->isDangerous() && !beam->hasHit() && beam->overlaps(*m_player)) {
+					m_player->takeDamage(beam->getDamage());
+					beam->markHit();
+				}
+			}
+			else if (entity->getEntityType() == shmup::game::EntityType::Bomb) {
+				shmup::game::Bomb* bomb = static_cast<shmup::game::Bomb*>(entity);
+				if (bomb->isExploding() && !bomb->hasHit() && bomb->touches(*m_player)) {
+					m_player->takeDamage(bomb->getDamage());
+					bomb->markHit();
+				}
+			}
+		}
+
+		if (m_player->getHealthPoint() == 0) {
+			m_state = GameState::GameOver;
+		}
+	}
 
 	for (int i = static_cast<int>(m_entities.size()) - 1; i >= 0; i--) {
 		if (!m_entities[i]->isAlive()) {
@@ -542,9 +743,23 @@ void Window::unloadLevel()
 
 	m_enemyNames.clear();
 	m_offset = 0.0f;
+	m_spiralShotsLeft = 0;
 
 	delete m_hud;
 	m_hud = new shmup::game::HUD();
+}
+
+void shmup::core::Window::skipToBoss()
+{
+	if (getGameState() != GameState::Playing) return;
+
+	m_offset = m_backgrounds.size() * sectionWidth() - sectionWidth();
+
+	for (shmup::game::Entity* entity : m_entities) {
+		if (entity->getEntityType() == shmup::game::EntityType::Enemy) {
+			entity->kill();
+		}
+	}
 }
 
 bool Window::loadLevel(const std::string& path)
@@ -582,6 +797,7 @@ bool Window::loadLevel(const std::string& path)
 		return false;
 	}
 
+	boss->setAttackLevel(level.getBossAttackLevel());
 	boss->setPosition((m_backgrounds.size() - 1) * sectionWidth() + sectionWidth() * 0.55f, 0.0f);
 	boss->setInvincible(true);
 	m_boss = boss;

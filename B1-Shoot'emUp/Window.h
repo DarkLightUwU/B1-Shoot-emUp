@@ -12,6 +12,7 @@ namespace shmup::game {
 	class Player;
 	class Boss;
 	class HUD;
+	class Projectile;
 
 	class Menu;
 }
@@ -83,6 +84,28 @@ namespace shmup::core {
 
 		bool loadLevelList(const std::string& path);
 
+		int m_spiralShotsLeft = 0;
+		float m_spiralTimer = 0.0f;
+		float m_spiralAngle = 0.0f;
+
+		void spawnBossFan(std::vector<shmup::game::Projectile*>& shots);
+
+		void spawnBossAimedShot(std::vector<shmup::game::Projectile*>& shots);
+
+		void spawnBossHalfCircle(std::vector<shmup::game::Projectile*>& shots);
+
+		void spawnBossCurve(std::vector<shmup::game::Projectile*>& shots);
+
+		void spawnBossWall(std::vector<shmup::game::Projectile*>& shots);
+
+		void spawnBossBeams();
+
+		void spawnBossBombs();
+
+		void spawnBossSummon();
+
+		void startBossSpiral();
+
 	public:
 
 		Window();
@@ -104,6 +127,8 @@ namespace shmup::core {
 		bool loadLevel(const std::string& path);
 
 		void unloadLevel();
+
+		void skipToBoss();
 
 	};
 

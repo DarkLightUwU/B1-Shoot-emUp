@@ -47,6 +47,9 @@ bool Level::open(const std::string& path)
 			file >> enemy;
 			m_enemyNames.push_back(enemy);
 		}
+		else if (keyword == "bossattack") { 
+			file >> m_bossAttackLevel; 
+		}
 
 	}
 	return true;
@@ -80,5 +83,10 @@ const std::vector<std::string>& Level::getEnemyNames() const
 const std::vector<int>& shmup::core::Level::getEnemyPerWave() const
 {
 	return m_enemyPerWave;
+}
+
+int Level::getBossAttackLevel() const
+{
+	return m_bossAttackLevel;
 }
 
