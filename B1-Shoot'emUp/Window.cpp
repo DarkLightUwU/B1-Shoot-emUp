@@ -13,6 +13,7 @@
 #include <vector>
 #include <iostream>
 #include <random>
+#include <fstream>
 
 
 
@@ -136,6 +137,25 @@ bool shmup::core::Window::hasEnemyInZone(float offset) const
 
 }
 
+bool shmup::core::Window::loadLevelList(const std::string& path)
+{
+	std::ifstream file(path);
+
+	if (!file.is_open()) {
+		return false;
+
+	}
+
+	m_levelPaths.clear();
+
+	std::string levelPath;
+
+	while (file >> levelPath) {
+		m_levelPaths.push_back("assets/" + levelPath);
+	}
+	return !m_levelPaths.empty();
+}
+
 Window::Window()
 {
 	std::random_device device;
@@ -178,7 +198,9 @@ Window::Window()
 
 	m_hud = hud;
 
-	loadLevel("assets/level1.txt");
+	if (loadLevelList("assets/levels.txt")) {
+		loadLevel(m_levelPaths[0]);
+	}
 
 }
 
@@ -475,8 +497,12 @@ void shmup::core::Window::handleClick(float x, float y)
 		}
 		else if (buttonClicked == shmup::game::MenuState::StartLevel) {
 			m_lastClickTime = SDL_GetTicks();
+			int index = m_selectedLevel - 1;
+			if (index < 0 || index >= static_cast<int>(m_levelPaths.size())) {
+				return;
+			}
 			unloadLevel();
-			if (!loadLevel("assets/level" + std::to_string(m_selectedLevel) + ".txt")) {
+			if (!loadLevel(m_levelPaths[index])) {
 				m_state = GameState::LevelMenu;
 			}
 			else {

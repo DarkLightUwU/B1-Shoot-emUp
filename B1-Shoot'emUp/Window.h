@@ -52,6 +52,8 @@ namespace shmup::core {
 
 		int m_selectedLevel = 1;
 
+		std::vector<std::string> m_levelPaths;
+
 		std::vector<shmup::game::Entity*> m_entities;
 
 		std::vector<std::string> m_enemyNames;
@@ -78,6 +80,8 @@ namespace shmup::core {
 		bool hasEnemyOnScreen(const shmup::game::Entity* enemy,float offset ,float windowW) const;
 
 		bool hasEnemyInZone(float offset) const;
+
+		bool loadLevelList(const std::string& path);
 
 	public:
 
