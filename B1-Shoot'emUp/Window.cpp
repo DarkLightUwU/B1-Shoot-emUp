@@ -100,9 +100,40 @@ SDL_FPoint shmup::core::Window::genEnemyCoord(int section)
 	SDL_GetWindowSize(m_window, &windowW, &windowH);
 
 	std::uniform_real_distribution<float> distributionX(section * sectionWidth() + 0.58f * sectionWidth(), section * sectionWidth() + 0.98f * sectionWidth());
-	std::uniform_real_distribution<float> distributionY(0.17f * windowH, 0.89f * windowH);
+	std::uniform_real_distribution<float> distributionY(0.15f * windowH, 0.75f * windowH);
 
 	return SDL_FPoint{ distributionX(m_generator), distributionY(m_generator) };
+}
+
+bool shmup::core::Window::hasEnemyOnScreen(const shmup::game::Entity* enemy, float offset, float windowW) const
+{
+	for (shmup::game::Entity* entity : m_entities) {
+		if (entity->getEntityType() == shmup::game::EntityType::Enemy && entity->isAlive()) {
+			float screenX = entity->getCoordinateX() - offset;
+			bool isOnScreen = screenX + entity->getWidth() > 0 && screenX < windowW;
+			if (isOnScreen && entity != enemy) {
+				return true;
+			}
+		}
+	}
+	return false;
+
+}
+
+bool shmup::core::Window::hasEnemyInZone(float offset) const
+{
+	int zone = static_cast<int>(offset / sectionWidth());
+
+	for (shmup::game::Entity* entity : m_entities) {
+		if (entity->getEntityType() == shmup::game::EntityType::Enemy && entity->isAlive()) {
+			int enemyZone = static_cast<int>(entity->getCoordinateX() / sectionWidth());
+			if (enemyZone <= zone) {
+				return true;
+			}
+		}
+	}
+	return false;
+
 }
 
 Window::Window()
@@ -231,7 +262,7 @@ void Window::draw() const
 	else if (getGameState() == GameState::GameOver) {
 		m_menu->drawEndMenu(m_renderer, m_font, static_cast<float>(m_outputW), static_cast<float>(m_outputH), shmup::game::MenuState::GameOver);
 	}
-	
+
 
 
 	SDL_RenderPresent(m_renderer);
@@ -271,8 +302,32 @@ void Window::update(float seconds)
 	if (getGameState() != GameState::Playing) return;
 
 	float offsetMax = m_backgrounds.size() * sectionWidth() - sectionWidth();
+	
 
-	m_offset = m_offset + 20.0f * seconds;
+	float scrollSpeed;
+
+	bool enemyVisible = hasEnemyOnScreen(nullptr, m_offset, static_cast<float>(m_outputW));
+	bool zoneBusy = hasEnemyInZone(m_offset);
+
+	if (zoneBusy) {
+		scrollSpeed = 20.0f;
+	}
+	else {
+		scrollSpeed = 250.0f;
+	}
+
+	m_offset = m_offset + scrollSpeed * seconds;
+
+	if (!enemyVisible) {
+		for (shmup::game::Entity* entity : m_entities) {
+			if (entity->getEntityType() == shmup::game::EntityType::Projectile) {
+				shmup::game::Projectile* shot = static_cast<shmup::game::Projectile*>(entity);
+				if (shot->getTeam() == shmup::game::Team::Enemy) {
+					shot->kill();
+				}
+			}
+		}
+	}
 
 	if (m_offset > offsetMax) m_offset = offsetMax;
 
@@ -384,8 +439,8 @@ void shmup::core::Window::handleClick(float x, float y)
 
 	shmup::game::MenuState buttonClicked = shmup::game::MenuState::None;
 
-	buttonClicked = m_menu->getButtonAt(x, y, static_cast<float>(m_outputW), static_cast<float>(m_outputH)); 
-	
+	buttonClicked = m_menu->getButtonAt(x, y, static_cast<float>(m_outputW), static_cast<float>(m_outputH));
+
 	if (m_state == GameState::MainMenu) {
 		if (buttonClicked == shmup::game::MenuState::Play) {
 			m_lastClickTime = SDL_GetTicks();
@@ -398,7 +453,8 @@ void shmup::core::Window::handleClick(float x, float y)
 			SDL_PushEvent(&quitEvent);
 		}
 
-	} else if (m_state == GameState::Victory || m_state == GameState::GameOver) {
+	}
+	else if (m_state == GameState::Victory || m_state == GameState::GameOver) {
 		if (buttonClicked == shmup::game::MenuState::Play) {
 			m_lastClickTime = SDL_GetTicks();
 			unloadLevel();
@@ -410,7 +466,8 @@ void shmup::core::Window::handleClick(float x, float y)
 			quitEvent.type = SDL_EVENT_QUIT;
 			SDL_PushEvent(&quitEvent);
 		}
-	} else if (m_state == GameState::LevelMenu) {
+	}
+	else if (m_state == GameState::LevelMenu) {
 		buttonClicked = m_menu->getLevelButtonAt(x, y, static_cast<float>(m_outputW), static_cast<float>(m_outputH));
 		if (buttonClicked == shmup::game::MenuState::Back) {
 			m_lastClickTime = SDL_GetTicks();
@@ -422,7 +479,9 @@ void shmup::core::Window::handleClick(float x, float y)
 			if (!loadLevel("assets/level" + std::to_string(m_selectedLevel) + ".txt")) {
 				m_state = GameState::LevelMenu;
 			}
-			m_state = GameState::Playing;
+			else {
+				m_state = GameState::Playing;
+			}
 		}
 		else if (buttonClicked == shmup::game::MenuState::SelectLevel1) {
 			m_lastClickTime = SDL_GetTicks();

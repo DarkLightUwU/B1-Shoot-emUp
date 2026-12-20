@@ -75,6 +75,10 @@ namespace shmup::core {
 
 		SDL_FPoint genEnemyCoord(int section);
 
+		bool hasEnemyOnScreen(const shmup::game::Entity* enemy,float offset ,float windowW) const;
+
+		bool hasEnemyInZone(float offset) const;
+
 	public:
 
 		Window();
