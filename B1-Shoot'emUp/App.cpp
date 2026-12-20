@@ -51,6 +51,12 @@ int App::run()
 					m_Window.handleClick(event.button.x, event.button.y);
 				}
 			}
+
+			if (event.type == SDL_EVENT_KEY_DOWN) {
+				if (event.key.key == SDLK_F1) {
+					m_Window.skipToBoss();
+				}
+			}
 		}
 
 
