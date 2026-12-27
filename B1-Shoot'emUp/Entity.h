@@ -16,10 +16,16 @@ namespace shmup::game {
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Entity              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
+
+	// Kinds of entities; used to know which concrete class hides behind an Entity*
+	enum class EntityType { Projectile, Player, Enemy, Boss, Beam, Bomb, None };
+
+	// Abstract base class of everything that lives in the game world.
 	class Entity {
 		
 	protected:
 
+		// Data shared by all entities (protected: derived classes use it directly).
 		std::string m_name;
 
 		float m_speed = 0;
@@ -27,9 +33,11 @@ namespace shmup::game {
 		float m_width = 0.0f;
 		float m_height = 0.0f;
 
+		// Size of the render output, refreshed every frame by Window.
 		float m_screenW = 0.0f;
 		float m_screenH = 0.0f;
 
+		// Position: world coordinates for Enemy/Boss, screen coordinates for the Player,
 		float m_coordinateX = 0.0f;
 		float m_coordinateY = 0.0f;
 
@@ -37,8 +45,12 @@ namespace shmup::game {
 
 		float m_heightFraction = 0.1f;
 
+		// Dead entities are removed and deleted at the end of Window::update.
 		bool m_isAlive = true;
 
+		EntityType m_type = EntityType::None;
+
+		bool m_invincible = false;
 
 
 	public:
@@ -46,6 +58,7 @@ namespace shmup::game {
 		Entity();
 		virtual ~Entity();
 
+		// Pure virtual: each entity type implements its own behaviour.
 		virtual void update(float seconds) = 0;
 
 		virtual void draw(SDL_Renderer* renderer, float cameraX) const = 0;
@@ -54,31 +67,50 @@ namespace shmup::game {
 
 		void setPosition(float positionX, float positionY);
 
-		virtual void drawOverlay(SDL_Renderer* renderer, float cameraX) const;
-
 		float computeScale(int windowHeight, float textureHeight) const;
 
 		void setScreenSize(float width, float height);
 
 		bool isAlive() const;
 
+		// AABB collision test. cameraX converts the other entity from world to screen coordinates.
 		bool overlaps(const Entity&, float cameraX = 0.0f) const;
 
+		// True when the entity is fully behind the left edge of the camera.
+		bool isOffScreenLeft(float cameraX) const;
+
 		void kill();
+
+		float getCoordinateX() const;
+		float getCoordinateY() const;
+
+		float getHeight() const;
+		float getWidth() const;
+
+		EntityType getEntityType() const;
 	};
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// Owner of a projectile: decides whom it can hurt.
+	enum class Team { Player, Enemy, None };
+
+	// Straight (or curved) shot. Lives in screen coordinates and dies when it leaves the screen.
 	class Projectile final : public Entity {
+
+		Team m_team = Team::None;
 
 		float m_velocityX = 0.0f;
 		float m_velocityY = 0.0f;
 
 		int m_damage = 0;
 
+		// Constant vertical acceleration: gives curved trajectories (parabola).
+		float m_accelerationY = 0.0f;
+
 	public:
-		Projectile(std::string name, float velocityX, float velocityY, int damage);
+		Projectile(std::string name, float velocityX, float velocityY, int damage, Team team);
 
 		void update(float seconds) override;
 
@@ -86,14 +118,19 @@ namespace shmup::game {
 
 		int getDamage() const;
 
+		Team getTeam() const;
+
+		// Used by the boss "curve" attack.
+		void setAccelerationY(float acceleration);
+
 
 	};
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Character              ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// Entity with health points and a sprite animation (base of Player and Enemy).
 	class Character : public Entity {
-
 	protected:
 
 		int m_maxHealthPoint = 0;
@@ -115,12 +152,15 @@ namespace shmup::game {
 
 		void takeDamage(int damage);
 
+		void setInvincible(bool value);
+
 		
 	};
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Player              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// The ship controlled by the keyboard.
 	class Player final : public Character {
 
 		float m_fireDelay = 0.4f;
@@ -135,12 +175,9 @@ namespace shmup::game {
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
-		float getCoordinateX() const;
-		float getCoordinateY() const;
 
-		float getHeight() const;
-		float getWidth() const;
 
+		// Returns true once per ready shot, then resets the flag (Window creates the projectile).
 		bool consumeShot();
 
 	};
@@ -149,7 +186,14 @@ namespace shmup::game {
 ////////////             Enemy              ///////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+	// Standard enemy: shoots at a fixed rhythm while visible on screen.
 	class Enemy : public Character {
+	protected:
+
+		float m_fireDelay = 1.6f;
+		float m_fireTimer = 0.0f;
+
+		bool m_shotReady = false;
 
 	public:
 
@@ -159,30 +203,30 @@ namespace shmup::game {
 
 		virtual void draw(SDL_Renderer* renderer, float cameraX) const override;
 
+		bool consumeShot();
+
+		
 	};
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             BOSS              ////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
+	// Final enemy of a level; its attack pattern depends on m_attackLevel (read from the level file).
 	class Boss final : public Enemy {
 
-		TTF_Font* m_font = nullptr;
+		int m_attackLevel = 1;
 
 	public:
 
-		
-
 		Boss(std::string name, int hp, float speed = 0);
-
-		~Boss();
 
 		void update(float seconds) override;
 
 		void draw(SDL_Renderer* renderer, float cameraX) const override;
 
-		void drawHealthBar(SDL_Renderer* renderer) const;
+		void setAttackLevel(int level);
 
-		void drawOverlay(SDL_Renderer* renderer, float cameraX) const override;
-
+		int getAttackLevel() const;
+		
 	};
 }

@@ -5,6 +5,7 @@
 
 using namespace shmup::core;
 
+// Initialises SDL, then SDL_ttf (only if SDL succeeded).
 SdlContext::SdlContext()
 {
 	if (!SDL_Init(SDL_INIT_VIDEO)) {
@@ -25,6 +26,7 @@ SdlContext::SdlContext()
 		
 }
 
+// Quits in the reverse order of initialisation.
 SdlContext::~SdlContext()
 {
 	if (m_TtfisLoaded == true) {

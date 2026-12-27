@@ -5,9 +5,11 @@
 
 namespace shmup::core {
 
+	// Owns SDL and the window, runs the main loop.
 	class App
 	{
 
+		// SDL is initialised before the window (declaration order).
 		SdlContext m_SdlContext;
 		Window m_Window;
 
@@ -15,7 +17,7 @@ namespace shmup::core {
 
 		bool isLoaded() const;
 
-		int run(std::string text);
+		int run();
 
 	};
 

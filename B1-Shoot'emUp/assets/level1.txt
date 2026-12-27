@@ -1,13 +1,20 @@
-background zone1.png wall1.png
-background transi_background_1.png transi_wall_1.png
-background zone2.png wall2.png
-background transi_background_2.png transi_wall_2.png
-background zone3.png wall3.png
-background transi_background_3.png transi_wall_3.png
-background zone4.png wall4.png
-background transi_background_4.png transi_wall_4.png
-background zone5.png wall5.png
+background zone1.png wall1.png 6
+background transi_background_1.png transi_wall_1.png 7
+background zone2.png wall2.png 8
+background transi_background_2.png transi_wall_2.png 9
+background zone3.png wall3.png 10
+background transi_background_3.png transi_wall_3.png 11
+background zone4.png wall4.png 12
+background transi_background_4.png transi_wall_4.png 13
+background zone5.png wall5.png 0
 
 player player.gif
 
-boss boss2.gif
+boss boss1.gif
+
+bossattack 1
+
+enemy enemy1.gif
+enemy enemy2.gif
+enemy enemy3.gif
+enemy enemy4.gif

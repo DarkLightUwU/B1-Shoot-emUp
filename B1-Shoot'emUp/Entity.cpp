@@ -9,6 +9,7 @@ using namespace shmup::game;
 ////////////             Entity              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Entity (base class) ----------
 Entity::Entity()
 {
 }
@@ -29,10 +30,6 @@ void Entity::setPosition(float positionX, float positionY)
 	m_coordinateY = positionY;
 }
 
-void Entity::drawOverlay(SDL_Renderer* renderer, float cameraX) const
-{
-}
-
 float Entity::computeScale(int windowHeight, float textureHeight) const
 {
 	return windowHeight * m_heightFraction / textureHeight;
@@ -49,9 +46,15 @@ bool Entity::isAlive() const
 	return m_isAlive;
 }
 
+// Axis-aligned bounding box test. The other entity is shifted by cameraX (world -> screen).
 bool Entity::overlaps(const Entity& other, float cameraX) const
 {
 	return other.isAlive() && m_coordinateX + m_width >= other.m_coordinateX - cameraX && m_coordinateX <= other.m_coordinateX - cameraX + other.m_width && m_coordinateY + m_height >= other.m_coordinateY && m_coordinateY <= other.m_coordinateY + other.m_height;
+}
+
+bool shmup::game::Entity::isOffScreenLeft(float cameraX) const
+{
+	return m_coordinateX + m_width < cameraX;
 }
 
 void shmup::game::Entity::kill()
@@ -59,12 +62,43 @@ void shmup::game::Entity::kill()
 	m_isAlive = false;
 }
 
+EntityType shmup::game::Entity::getEntityType() const
+{
+	return m_type;
+}
+
+float shmup::game::Entity::getCoordinateX() const
+{
+	return m_coordinateX;
+}
+
+float shmup::game::Entity::getCoordinateY() const
+{
+	return m_coordinateY;
+}
+
+float shmup::game::Entity::getHeight() const
+{
+	return m_height;
+}
+
+float shmup::game::Entity::getWidth() const
+{
+	return m_width;
+}
+
+
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Projectile             ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
-Projectile::Projectile(std::string name, float velocityX, float velocityY, int damage)
+// ---------- Projectile ----------
+Projectile::Projectile(std::string name, float velocityX, float velocityY, int damage, Team team)
 {
+	m_type = EntityType::Projectile;
+	m_team = team;
+
 	m_name = name;
 	m_velocityX = velocityX;
 	m_velocityY = velocityY;
@@ -75,10 +109,15 @@ Projectile::Projectile(std::string name, float velocityX, float velocityY, int d
 	m_height = 4.0f;
 }
 
+
+
+// Move, then apply acceleration to the vertical velocity (v += a * dt).
 void Projectile::update(float seconds)
 {
 	m_coordinateX += m_velocityX * seconds;
 	m_coordinateY += m_velocityY * seconds;
+
+	m_velocityY += m_accelerationY * seconds;
 
 	if (m_coordinateX > m_screenW) {
 		m_isAlive = false;
@@ -88,13 +127,24 @@ void Projectile::update(float seconds)
 		m_isAlive = false;
 	}
 
+	if (m_coordinateX + m_width < 0) {
+		m_isAlive = false;
+	}
+
 
 
 }
 
+// Player shots are blue, enemy shots are orange.
 void Projectile::draw(SDL_Renderer* renderer, float cameraX) const
 {
-	SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
+	if (m_team == Team::Player) {
+		SDL_SetRenderDrawColor(renderer, 135, 206, 235, 255);
+	}
+	else if (m_team == Team::Enemy) {
+		SDL_SetRenderDrawColor(renderer, 206, 69, 0, 255);
+	}
+	
 
 	SDL_FRect projectileRect{ m_coordinateX, m_coordinateY, m_width, m_height };
 
@@ -106,12 +156,25 @@ int Projectile::getDamage() const
 	return m_damage;
 }
 
+Team Projectile::getTeam() const
+{
+	return m_team;
+}
+
+void Projectile::setAccelerationY(float acceleration)
+{
+	m_accelerationY = acceleration;
+}
+
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Character              ///////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Character ----------
 Character::Character(std::string name, int hp, float speed)
 {
+
+
 	m_name = name;
 	m_speed = speed;
 	m_maxHealthPoint = hp;
@@ -143,23 +206,44 @@ int Character::getHealthPoint() const
 	return m_healthPoint;
 }
 
+// Damage is ignored while invincible; health never goes below zero.
 void shmup::game::Character::takeDamage(int damage)
 {
-	m_healthPoint -= damage;
+	if (!m_invincible) {
+		m_healthPoint -= damage;
 
-	if (m_healthPoint <= 0) m_healthPoint = 0;
+		if (m_healthPoint <= 0) m_healthPoint = 0;
+	}
+}
+
+void shmup::game::Character::setInvincible(bool value)
+{
+	m_invincible = value;
+}
+
+bool shmup::game::Player::consumeShot()
+{
+	if (m_shotReady == true) {
+		m_shotReady = false;
+		return true;
+	}
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             Player              //////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Player ----------
 Player::Player(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
+	m_type = EntityType::Player;
+
 	m_heightFraction = 0.1f;
 	m_coordinateY = 400;
 }
 
+// Keyboard movement (arrows or WASD) and automatic fire timer.
 void Player::update(float seconds)
 {
 	m_animation->update(seconds);
@@ -205,12 +289,13 @@ void Player::update(float seconds)
 	m_width = displayW;
 	m_height = displayH;
 
+	// Keep the player inside the allowed part of the screen (left 55 % horizontally).
 	if (m_coordinateX < 0) {
 		m_coordinateX = 0;
 	}
 	else if (m_coordinateX > 0.55f * m_screenW - displayW) {
 		m_coordinateX = 0.55f * m_screenW - displayW;
-	} 
+	}
 
 	if (m_coordinateY < 0) {
 		m_coordinateY = 0;
@@ -218,7 +303,7 @@ void Player::update(float seconds)
 	else if (m_coordinateY > m_screenH - displayH) {
 		m_coordinateY = m_screenH - displayH;
 	}
-	
+
 }
 
 void Player::draw(SDL_Renderer* renderer, float cameraX) const
@@ -248,27 +333,71 @@ void Player::draw(SDL_Renderer* renderer, float cameraX) const
 
 }
 
-float shmup::game::Player::getCoordinateX() const
+
+////////////////////////////////////////////////////////////////////////////
+////////////             Enemy              ///////////////////////////////
+//////////////////////////////////////////////////////////////////////////
+
+// ---------- Enemy ----------
+Enemy::Enemy(std::string name, int hp, float speed) : Character(name, hp, speed)
 {
-	return m_coordinateX;
+	m_type = EntityType::Enemy;
 }
 
-float shmup::game::Player::getCoordinateY() const
+// Advance the animation, compute the on-screen size and run the fire timer.
+void Enemy::update(float seconds)
 {
-	return m_coordinateY;
+	m_animation->update(seconds);
+
+	SDL_Texture* frame;
+	float enemyW;
+	float enemyH;
+
+	frame = m_animation->getCurrentFrame();
+
+	if (frame == nullptr) return;
+
+	SDL_GetTextureSize(frame, &enemyW, &enemyH);
+	float scale = computeScale(static_cast<int>(m_screenH), enemyH);
+	m_width = enemyW * scale;
+	m_height = enemyH * scale;
+
+	if (m_fireTimer <= 0) {
+
+		m_shotReady = true;
+		m_fireTimer = m_fireDelay;
+	}
+
+	m_fireTimer -= seconds;
 }
 
-float shmup::game::Player::getHeight() const
+void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
 {
-	return m_height;
+	float enemyW;
+	float enemyH;
+
+	SDL_Texture* frame;
+
+	frame = m_animation->getCurrentFrame();
+
+	if (frame == nullptr) return;
+
+	SDL_GetTextureSize(frame, &enemyW, &enemyH);
+
+	int outputW;
+	int outputH;
+
+	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
+
+	float scale = computeScale(outputH, enemyH);
+
+	SDL_FRect enemyRect{ m_coordinateX - cameraX,m_coordinateY,enemyW * scale,enemyH * scale };
+
+	SDL_RenderTexture(renderer, frame, nullptr, &enemyRect);
 }
 
-float shmup::game::Player::getWidth() const
-{
-	return m_width;
-}
-
-bool shmup::game::Player::consumeShot()
+// Same "consume" pattern as the player: the flag is read once.
+bool shmup::game::Enemy::consumeShot()
 {
 	if (m_shotReady == true) {
 		m_shotReady = false;
@@ -277,41 +406,24 @@ bool shmup::game::Player::consumeShot()
 	return false;
 }
 
-////////////////////////////////////////////////////////////////////////////
-////////////             Enemy              ///////////////////////////////
-//////////////////////////////////////////////////////////////////////////
-
-Enemy::Enemy(std::string name, int hp, float speed) : Character(name, hp, speed)
-{
-}
-
-void Enemy::update(float seconds)
-{
-	m_animation->update(seconds);
-}
-
-void Enemy::draw(SDL_Renderer* renderer, float cameraX) const
-{
-}
 
 
 ////////////////////////////////////////////////////////////////////////////
 ////////////             BOSS              ////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 
+// ---------- Boss ----------
 Boss::Boss(std::string name, int hp, float speed) : Enemy(name, hp, speed)
 {
-	m_font = TTF_OpenFont("assets/Orbitron-Bold.ttf", 30);
+	m_type = EntityType::Boss;
 
 	m_heightFraction = 0.6f;
+
+	m_fireDelay = 2.0f;
+	m_fireTimer = m_fireDelay;
 }
 
-Boss::~Boss()
-{
-	if (m_font != nullptr) TTF_CloseFont(m_font);
-}
-
-
+// Rage phase: below 50 % health the boss fires faster.
 void Boss::update(float seconds)
 {
 	m_animation->update(seconds);
@@ -321,6 +433,18 @@ void Boss::update(float seconds)
 	float bossH;
 
 	frame = m_animation->getCurrentFrame();
+
+	if (m_healthPoint * 2 < m_maxHealthPoint) {
+		m_fireDelay = 1.2f;
+	}
+
+	if (!m_invincible) {
+		if (m_fireTimer <= 0) {
+			m_shotReady = true;
+			m_fireTimer = m_fireDelay;
+		}
+		m_fireTimer -= seconds;
+	}
 
 	if (frame == nullptr) return;
 
@@ -361,101 +485,16 @@ void Boss::draw(SDL_Renderer* renderer, float cameraX) const
 
 }
 
-void shmup::game::Boss::drawHealthBar(SDL_Renderer* renderer) const
+void shmup::game::Boss::setAttackLevel(int level)
 {
-
-
-	int outputW = 0;
-	int outputH = 0;
-
-	float margin = 40.0f;
-
-	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
-
-	float barW = outputW * 0.5f;
-	float barH = 30.0f;
-
-	float border = 4.0f;
-
-	SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
-
-	SDL_FRect outlineBossBar{ (outputW - barW) / 2 - border, outputH - margin - barH - border , barW + 2 * border  ,barH + 2 * border };
-
-	SDL_RenderFillRect(renderer, &outlineBossBar);
-
-
-	SDL_SetRenderDrawColor(renderer, 128, 128, 128, 255);
-
-	SDL_FRect bossBar{ (outputW - barW) / 2, outputH - margin - barH , barW  ,barH };
-
-	SDL_RenderFillRect(renderer, &bossBar);
-
-
-
-	SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-
-	float fractionHp = static_cast<float>(getHealthPoint()) / getMaxHealthPoint();
-
-	int hpRemain = static_cast<int>(fractionHp * 100);
-
-	std::string percentHpRemain = std::to_string(hpRemain) + "%";
-
-	SDL_FRect hpBossBar{ (outputW - barW) / 2, outputH - margin - barH ,barW * fractionHp ,barH };
-
-	SDL_RenderFillRect(renderer, &hpBossBar);
-
-
-	SDL_Color White{ 255,255,255,255 };
-
-	if (m_font == nullptr) return;
-
-	SDL_Surface* surface = TTF_RenderText_Blended(m_font, percentHpRemain.c_str(), 0, White);
-
-	if (surface == nullptr) return;
-
-	SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
-
-	SDL_FRect percentRect{ 0.0f ,0.0f ,0.0f ,0.0f };
-
-	SDL_GetTextureSize(texture, &percentRect.w, &percentRect.h);
-
-	percentRect.x = bossBar.x + (bossBar.w - percentRect.w) / 2;
-	percentRect.y = bossBar.y + (bossBar.h - percentRect.h) / 2;
-
-	SDL_RenderTexture(renderer, texture, nullptr, &percentRect);
-
-	SDL_DestroyTexture(texture);
-	SDL_DestroySurface(surface);
-
+	m_attackLevel = level;
 }
 
-void shmup::game::Boss::drawOverlay(SDL_Renderer* renderer, float cameraX) const
+int shmup::game::Boss::getAttackLevel() const
 {
-	float bossW;
-	float bossH;
-
-
-
-	SDL_Texture* frame;
-
-	frame = m_animation->getCurrentFrame();
-
-	if (frame == nullptr) return;
-
-	SDL_GetTextureSize(frame, &bossW, &bossH);
-
-	int outputW;
-	int outputH;
-
-	SDL_GetRenderOutputSize(renderer, &outputW, &outputH);
-
-	float scale = computeScale(outputH, bossH);
-
-	float bossY = (outputH - bossH * scale) / 2;
-
-	SDL_FRect bossRect{ m_coordinateX - cameraX,bossY,bossW * scale,bossH * scale };
-
-	if (bossRect.x + bossRect.w <= outputW) {
-		drawHealthBar(renderer);
-	}
+	return m_attackLevel;
 }
+
+
+
+

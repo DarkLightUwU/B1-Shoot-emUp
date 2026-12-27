@@ -11,7 +11,8 @@ bool App::isLoaded() const
 	return m_Window.isLoaded() && m_SdlContext.isLoaded();
 }
 
-int App::run(std::string text)
+// Main loop: delta time, events, update, draw.
+int App::run()
 {
 	if (isLoaded() != true) {
 		return 1;
@@ -39,19 +40,28 @@ int App::run(std::string text)
 			}
 
 			if (event.type == SDL_EVENT_KEY_DOWN) {
-				if (event.key.key == SDLK_F11 && !event.key.repeat) {
-					m_Window.toggleFullScreen();
-				}
 
 				if (event.key.key == SDLK_ESCAPE) {
 					inGame = false;
+				}
+			}
+
+			if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+				if (event.button.button == SDL_BUTTON_LEFT) {
+					m_Window.handleClick(event.button.x, event.button.y);
+				}
+			}
+
+			if (event.type == SDL_EVENT_KEY_DOWN) {
+				if (event.key.key == SDLK_F1) {
+					m_Window.skipToBoss();
 				}
 			}
 		}
 
 
 		m_Window.update(deltaTime);
-		m_Window.draw(text);
+		m_Window.draw();
 
 	}
 

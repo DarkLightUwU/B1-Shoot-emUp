@@ -13,6 +13,7 @@ Animation::~Animation()
 	}
 }
 
+// Loads the GIF, then converts each frame into a texture.
 bool Animation::loadEntityAsset(const std::string& path, SDL_Renderer* renderer)
 {
 	m_gifEntity = IMG_LoadAnimation(path.c_str());
@@ -36,6 +37,7 @@ bool Animation::loadEntityAsset(const std::string& path, SDL_Renderer* renderer)
 	return true;
 }
 
+// Advances the frame when the frame delay (in ms) has elapsed.
 void Animation::update(float seconds)
 {
 	if (m_gifEntity == nullptr) return;
